@@ -2,14 +2,19 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import 'package:dayleaf/app/app_theme.dart';
 import 'package:dayleaf/features/photos/logic/tape_frame.dart';
+import 'package:dayleaf/features/photos/presentation/widgets/camera_colors.dart';
+import 'package:dayleaf/shared/cute_icon.dart';
 
 /// The tape cutter that lies over the camera. What shows in its window becomes
 /// the tape.
 class TapeCutterPainter extends CustomPainter {
-  TapeCutterPainter(this.frame, {this.tape, required this.slide})
-    : super(repaint: slide);
+  TapeCutterPainter(
+    this.frame, {
+    this.tape,
+    required this.slide,
+    required this.icons,
+  }) : super(repaint: slide);
 
   final TapeFrame frame;
 
@@ -18,6 +23,9 @@ class TapeCutterPainter extends CustomPainter {
 
   /// How far the tape has come out, from 0 to 1.
   final Animation<double> slide;
+
+  /// It belongs with these, so it has their colours and their face.
+  final IconInks icons;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -51,8 +59,9 @@ class TapeCutterPainter extends CustomPainter {
         ),
       )
       ..addRRect(RRect.fromRectAndRadius(window, const Radius.circular(3)));
+    final dark = icons.pink.computeLuminance() > .25 ? cameraDark : icons.ink;
     final ink = Paint()
-      ..color = AppColors.ink
+      ..color = dark
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
       ..strokeJoin = StrokeJoin.round;
@@ -63,10 +72,9 @@ class TapeCutterPainter extends CustomPainter {
           ..color = const Color(0x661D2A24)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
       )
-      ..drawPath(body, Paint()..color = const Color(0xFFF7B2BC))
+      ..drawPath(body, Paint()..color = icons.pink)
       ..drawPath(body, ink);
 
-    // The blade, and a small face so it belongs with the icons.
     final blade = Path()..moveTo(window.right + 12, window.top - 8);
     final teeth = (window.height + 16) / 6;
     for (var i = 0; i < 6; i++) {
@@ -75,27 +83,11 @@ class TapeCutterPainter extends CustomPainter {
         ..relativeLineTo(-6, teeth / 2);
     }
     canvas.drawPath(blade, ink..strokeWidth = 2.4);
-    final face = Offset(window.right + 28, 0);
     canvas
-      ..drawCircle(
-        face + const Offset(-4, -3),
-        1.7,
-        Paint()..color = AppColors.ink,
-      )
-      ..drawCircle(
-        face + const Offset(4, -3),
-        1.7,
-        Paint()..color = AppColors.ink,
-      )
-      ..drawArc(
-        Rect.fromCenter(center: face, width: 6, height: 6),
-        .3,
-        2.5,
-        false,
-        ink
-          ..strokeWidth = 1.8
-          ..strokeCap = StrokeCap.round,
-      );
+      ..save()
+      ..translate(window.right + 28, -2);
+    icons.copyWith(ink: dark).paintFace(canvas, 1.8);
+    canvas.restore();
     if (tape case final tape?) _paintTape(canvas, window, tape);
     canvas.restore();
   }
@@ -126,5 +118,5 @@ class TapeCutterPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(TapeCutterPainter old) =>
-      old.frame != frame || old.tape != tape;
+      old.frame != frame || old.tape != tape || old.icons != icons;
 }

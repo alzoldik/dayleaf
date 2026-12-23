@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 
 import 'package:dayleaf/app/app_theme.dart';
 import 'package:dayleaf/features/leaf/leaf_text.dart';
+import 'package:dayleaf/looks/look_kit.dart';
 import 'package:dayleaf/shared/language.dart';
-import 'package:dayleaf/shared/lettering.dart';
 
 /// A small stack of paper cards with a number. Pulling up, or tapping the upper
 /// half, flips to a later one; down goes back.
@@ -90,24 +90,26 @@ class _FlipCardState extends State<FlipCard>
       },
       child: CustomPaint(
         size: FlipCard.size,
-        painter: _CardPainter(this, widget.text, context.language),
+        painter: _CardPainter(this, widget.text, context.language, context.kit),
       ),
     ),
   );
 }
 
 class _CardPainter extends CustomPainter {
-  _CardPainter(this.card, this.text, this.language)
+  _CardPainter(this.card, this.text, this.language, this.kit)
     : super(repaint: card._flip);
 
   final _FlipCardState card;
   final String text;
   final Language language;
+  final LookKit kit;
 
-  static const _top = 17.0;
+  static const _top = 17.0, _digits = 39.0;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final NoteKit(:colors, cardEdges: (lower, upper)) = kit.note;
     final area = Rect.fromLTRB(0, _top, size.width, size.height - _top);
     _arrow(canvas, Offset(size.width / 2, 7), -1);
     _arrow(canvas, Offset(size.width / 2, size.height - 7), 1);
@@ -125,11 +127,11 @@ class _CardPainter extends CustomPainter {
       ..drawRRect(
         sheet(4, 1).shift(const Offset(0, 3)),
         Paint()
-          ..color = const Color(0x2E1D2A24)
+          ..color = colors.shadow.withAlpha(0x2E)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
       )
-      ..drawRRect(sheet(4.5, 3), Paint()..color = const Color(0xFFDDD8C6))
-      ..drawRRect(sheet(2.2, 1.4), Paint()..color = const Color(0xFFEDE8D8));
+      ..drawRRect(sheet(4.5, 3), Paint()..color = lower)
+      ..drawRRect(sheet(2.2, 1.4), Paint()..color = upper);
 
     final t = Curves.easeInOut.transform(card._flip.value);
     final before = card._before;
@@ -156,7 +158,7 @@ class _CardPainter extends CustomPainter {
       Offset(area.left, middle),
       Offset(area.right, middle),
       Paint()
-        ..color = const Color(0x2B1D2A24)
+        ..color = colors.shadow.withAlpha(0x2B)
         ..strokeWidth = 1,
     );
     for (final x in [area.left + 1, area.right - 1]) {
@@ -165,7 +167,7 @@ class _CardPainter extends CustomPainter {
           Rect.fromCenter(center: Offset(x, middle), width: 5, height: 11),
           const Radius.circular(2.5),
         ),
-        Paint()..color = AppColors.cloth,
+        Paint()..color = colors.cloth,
       );
     }
   }
@@ -179,6 +181,7 @@ class _CardPainter extends CustomPainter {
     double open = 1,
   }) {
     final middle = area.center.dy;
+    final (upper, lower, onEdge) = kit.note.cards;
     canvas
       ..save()
       ..translate(0, middle)
@@ -191,27 +194,30 @@ class _CardPainter extends CustomPainter {
       )
       ..drawRRect(
         RRect.fromRectAndRadius(area, const Radius.circular(9)),
-        Paint()
-          ..color = Color.lerp(
-            const Color(0xFFE2DCC8),
-            top ? const Color(0xFFFFFEF9) : const Color(0xFFFBF8EE),
-            open,
-          )!,
+        Paint()..color = Color.lerp(onEdge, top ? upper : lower, open)!,
       );
+    final letters = kit.letters.title;
     final number = leafText(
       text,
-      Lettering.title.style(
+      letters.style(
         language,
-        39,
+        _digits,
         height: 1,
         spacing: -.6,
-        color: AppColors.ink,
+        color: kit.note.cardInk ?? kit.note.colors.ink,
       ),
       language: language,
     );
+    // Some letters are wider than a card.
+    canvas
+      ..translate(area.center.dx, middle)
+      ..scale(min(1, (area.width - 13) / number.width));
+    final line = number.computeDistanceToActualBaseline(
+      TextBaseline.alphabetic,
+    );
     number.paint(
       canvas,
-      Offset(area.center.dx - number.width / 2, middle - number.height / 2 - 1),
+      Offset(-number.width / 2, letters.digitsDrop(language, _digits) - line),
     );
     canvas.restore();
   }
@@ -222,7 +228,7 @@ class _CardPainter extends CustomPainter {
       ..lineTo(at.dx, at.dy + 3 * way)
       ..lineTo(at.dx + 6, at.dy - 3 * way),
     Paint()
-      ..color = const Color(0xFF8B978D)
+      ..color = kit.note.arrow
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.2
       ..strokeCap = StrokeCap.round
@@ -231,5 +237,5 @@ class _CardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CardPainter old) =>
-      old.text != text || old.language != language;
+      old.text != text || old.language != language || old.kit != kit;
 }

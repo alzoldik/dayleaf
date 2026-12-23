@@ -100,7 +100,7 @@ class TapePiece extends PlacedPiece {
 }
 
 /// The hands to write on a page with.
-enum TextLetters { brush, serif, round, poster }
+enum TextLetters { brush, serif, round, poster, gothic, heavy, press }
 
 /// What goes around the letters.
 enum TextLook { plain, outline, sticker, tape }

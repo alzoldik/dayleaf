@@ -2,22 +2,23 @@ import 'package:flutter/material.dart';
 
 import 'package:dayleaf/app/app_theme.dart';
 import 'package:dayleaf/features/leaf/art/washi.dart';
+import 'package:dayleaf/looks/look_kit.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
-
-const notePaper = Color(0xFFFCF9F0);
 
 /// A slip of paper held by a piece of tape.
 class PaperNote extends StatelessWidget {
   const PaperNote({
     super.key,
-    required this.child,
-    this.washi = Washi.gingham,
+    required this.builder,
+    this.washi,
     this.angle = -.018,
     this.padding = const EdgeInsets.fromLTRB(22, 30, 22, 14),
   });
 
-  final Widget child;
-  final Washi washi;
+  final WidgetBuilder builder;
+
+  /// Holds it, when that is not the tape all notes have.
+  final Washi? washi;
   final double angle;
   final EdgeInsets padding;
 
@@ -25,15 +26,19 @@ class PaperNote extends StatelessWidget {
   Widget build(BuildContext context) => Transform.rotate(
     angle: angle,
     child: CustomPaint(
-      painter: _NotePainter(washi),
-      child: Padding(padding: padding, child: child),
+      painter: _NotePainter(context.kit.note, washi ?? context.kit.note.tape),
+      child: Padding(
+        padding: padding,
+        child: OnNote(builder: builder),
+      ),
     ),
   );
 }
 
 class _NotePainter extends CustomPainter {
-  const _NotePainter(this.washi);
+  const _NotePainter(this.note, this.washi);
 
+  final NoteKit note;
   final Washi washi;
 
   @override
@@ -53,18 +58,23 @@ class _NotePainter extends CustomPainter {
       ..drawPath(
         sheet.shift(const Offset(0, 10)),
         Paint()
-          ..color = const Color(0x401D2A24)
+          ..color = note.colors.shadow.withAlpha(0x40)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16),
       )
-      ..drawPath(sheet, Paint()..color = notePaper);
+      ..drawPath(sheet, Paint()..color = note.paper);
     final line = Paint()
-      ..color = const Color(0x141D2A24)
+      ..color = note.rule
       ..strokeWidth = .9;
     canvas
       ..save()
       ..clipPath(sheet);
     for (var y = 24.0; y < size.height; y += 23) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), line);
+    }
+    if (note.isSquared) {
+      for (var x = 11.0; x < size.width; x += 23) {
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
+      }
     }
     canvas
       ..restore()
@@ -78,7 +88,7 @@ class _NotePainter extends CustomPainter {
             corner.dy,
           )
           ..close(),
-        Paint()..color = const Color(0xFFE7DFC9),
+        Paint()..color = note.fold,
       )
       ..translate(size.width / 2, 1)
       ..rotate(.03);
@@ -86,7 +96,8 @@ class _NotePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_NotePainter old) => old.washi != washi;
+  bool shouldRepaint(_NotePainter old) =>
+      old.note != note || old.washi != washi;
 }
 
 /// Hangs a note in the middle of the screen. Null when it was tapped away.
@@ -97,11 +108,16 @@ Future<T?> showNote<T>(
   required List<Widget> Function(BuildContext context) children,
 }) {
   final still = MediaQuery.disableAnimationsOf(context);
+  // A screen may be dressed as another calendar than the app is.
+  final themes = InheritedTheme.capture(
+    from: context,
+    to: Navigator.of(context, rootNavigator: true).context,
+  );
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-    barrierColor: const Color(0x6B1D2A24),
+    barrierColor: context.colors.barrier,
     transitionDuration: Duration(milliseconds: still ? 0 : 360),
     transitionBuilder: (_, animation, _, child) {
       final drop = CurvedAnimation(
@@ -129,33 +145,35 @@ Future<T?> showNote<T>(
         ),
       );
     },
-    pageBuilder: (context, _, _) => SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(34),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 320),
-            child: Semantics(
-              scopesRoute: true,
-              namesRoute: true,
-              label: title,
-              explicitChildNodes: true,
-              child: PaperNote(
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(child: CuteIconView(icon, size: 58)),
-                      const SizedBox(height: 12),
-                      Text(
-                        title,
-                        textAlign: TextAlign.center,
-                        style: context.title(27),
-                      ),
-                      ...children(context),
-                    ],
+    pageBuilder: (context, _, _) => themes.wrap(
+      SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(34),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: Semantics(
+                scopesRoute: true,
+                namesRoute: true,
+                label: title,
+                explicitChildNodes: true,
+                child: PaperNote(
+                  builder: (context) => Material(
+                    type: MaterialType.transparency,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(child: CuteIconView(icon, size: 58)),
+                        const SizedBox(height: 12),
+                        Text(
+                          title,
+                          textAlign: TextAlign.center,
+                          style: context.title(27),
+                        ),
+                        ...children(context),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -189,7 +207,7 @@ Future<bool> askOnPaper(
         style: context.plain(
           15,
           height: 1.4,
-          color: AppColors.soft,
+          color: context.colors.soft,
           weight: 500,
         ),
       ),
@@ -202,7 +220,7 @@ Future<bool> askOnPaper(
       TextButton(
         onPressed: () => Navigator.pop(context, true),
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.accent,
+          foregroundColor: context.colors.accent,
           minimumSize: const Size.fromHeight(46),
         ),
         child: Text(yes),
@@ -227,10 +245,10 @@ void tellOnPaper(BuildContext context, String message) {
           child: Padding(
             padding: const EdgeInsets.only(top: 16),
             child: PaperNote(
-              washi: Washi.citrus,
+              washi: context.kit.note.slipTape,
               angle: .01,
               padding: const EdgeInsets.fromLTRB(18, 22, 24, 18),
-              child: Row(
+              builder: (context) => Row(
                 children: [
                   const CuteIconView(CuteIcon.oops, size: 34),
                   const SizedBox(width: 14),
@@ -240,7 +258,7 @@ void tellOnPaper(BuildContext context, String message) {
                       style: context.plain(
                         15,
                         height: 1.3,
-                        color: AppColors.ink,
+                        color: context.colors.ink,
                         weight: 500,
                       ),
                     ),

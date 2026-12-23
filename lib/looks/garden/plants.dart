@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'dart:ui';
 
-import 'package:dayleaf/features/intro/logic/intro_layout.dart';
+import 'package:dayleaf/looks/world.dart';
 
 enum _Kind { tulip, daisy, poppy, mushroom, fern, grass }
 
@@ -43,12 +43,11 @@ const List<_Plant> _plants = [
 
 void paintPlants(
   Canvas canvas,
-  IntroLayout layout, {
+  WorldTime time, {
   required bool behindPad,
-  required double seconds,
-  required double gust,
   required Color light,
 }) {
+  final WorldTime(:layout, :seconds, :gust) = time;
   // Next to the pad on a wide screen, or across all of a narrow one.
   final width = layout.isWide ? layout.size.width * .5 : layout.size.width;
   for (final plant in _plants) {

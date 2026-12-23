@@ -13,6 +13,7 @@ import 'package:dayleaf/features/planner/data/leaf_style.dart';
 import 'package:dayleaf/features/planner/data/sample_journal.dart';
 import 'package:dayleaf/features/planner/logic/journal_model.dart';
 import 'package:dayleaf/features/planner/logic/sample_weather.dart';
+import 'package:dayleaf/looks/look.dart';
 import 'package:dayleaf/shared/dates.dart';
 
 import '../../support/app.dart';
@@ -63,6 +64,34 @@ void main() {
   test('a journal from before photos still opens', () {
     final old = const Journal().toJson()..remove('art');
     expect(Journal.fromJson(old).art, isEmpty);
+  });
+
+  test('a journal from when there was one calendar opens in it', () {
+    final old = const Journal(
+      style: LeafStyle(color: LeafColor.moss, paper: LeafPaper.dotted),
+    ).toJson();
+    (old['style'] as Map<String, dynamic>)
+      ..remove('look')
+      ..remove('others');
+    final style = Journal.fromJson(old).style;
+    expect(style.look, Look.garden);
+    expect((style.color, style.paper), (LeafColor.moss, LeafPaper.dotted));
+  });
+
+  test('every calendar keeps its own paper, also after saving', () {
+    const garden = LeafStyle(color: LeafColor.moss, paper: LeafPaper.dotted);
+    final dracula = garden
+        .inLook(Look.dracula)
+        .copyWith(color: LeafColor.night);
+    final saved = Journal.fromJson(
+      jsonDecode(jsonEncode(Journal(style: dracula).toJson()))
+          as Map<String, dynamic>,
+    ).style;
+    expect((saved.look, saved.color), (Look.dracula, LeafColor.night));
+    final back = saved.inLook(Look.garden);
+    expect((back.color, back.paper), (LeafColor.moss, LeafPaper.dotted));
+    expect(back.inLook(Look.dracula).color, LeafColor.night);
+    expect(back.inLook(Look.workshop).color, LeafColor.rice);
   });
 
   test('a photo stays while a page shows it, and is swept after', () async {

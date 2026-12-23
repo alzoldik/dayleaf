@@ -10,15 +10,18 @@ import 'package:dayleaf/features/tear/logic/leaf_pose.dart';
 import 'package:dayleaf/features/tear/logic/tear_motion.dart';
 import 'package:dayleaf/features/tear/presentation/leaf_mesh.dart';
 import 'package:dayleaf/features/tear/presentation/pad_parts.dart';
+import 'package:dayleaf/looks/look.dart';
+import 'package:dayleaf/looks/looks.dart';
 import 'package:dayleaf/shared/language.dart';
 
-/// A pad of pages held by a strip of cloth. Pulling tears the top page off and
+/// A pad of pages held by the cover of its calendar. Pulling tears the top page off and
 /// pulling down brings the one before back.
 class TearPad extends StatefulWidget {
   const TearPad({
     super.key,
     required this.index,
     required this.leafSize,
+    required this.look,
     required this.paintLeaf,
     required this.version,
     required this.label,
@@ -33,6 +36,7 @@ class TearPad extends StatefulWidget {
 
   /// The size [paintLeaf] draws at. The pad scales it to its own width.
   final Size leafSize;
+  final Look look;
   final void Function(Canvas canvas, int index) paintLeaf;
 
   /// Pages are drawn again when this changes.
@@ -223,13 +227,17 @@ class TearPadState extends State<TearPad> with SingleTickerProviderStateMixin {
 class _PadPainter extends CustomPainter {
   _PadPainter(this.pad, this.scale)
     : version = pad.widget.version,
+      look = pad.widget.look,
       index = pad.widget.index,
       super(repaint: pad._motion);
 
   final TearPadState pad;
   final double scale;
   final Object version;
+  final Look look;
   final int index;
+
+  Color get _shadow => look.kit.colors.shadow;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -242,9 +250,13 @@ class _PadPainter extends CustomPainter {
       ..translate(0, bindingHeight);
 
     final left = count == null ? 3 : (count - 1 - motion.index).clamp(0, 3);
-    paintLeafStack(canvas, leaf, left, (i) {
-      return pad._imageOf(motion.index + min(i, 2));
-    });
+    paintLeafStack(
+      canvas,
+      leaf,
+      left,
+      (i) => pad._imageOf(motion.index + min(i, 2)),
+      look.kit,
+    );
 
     final next = motion.index + 1;
     final lifted = !motion.top.isAtRest;
@@ -266,14 +278,21 @@ class _PadPainter extends CustomPainter {
           free: 1,
           turn: returning / 2400,
         ),
+        shadow: _shadow,
         opacity: (1 - returning / 560).clamp(0.0, 1.0),
       );
     }
-    paintBinding(canvas, leaf);
-    // Once it is off, the page is in front of the cloth that held it.
+    look.kit.paintBinding(canvas, leaf.width, bindingHeight);
+    // Once it is off, the page is in front of the cover that held it.
     if (motion.top.free > 0) _paintTop(canvas, leaf);
     for (final falling in motion.falling) {
-      paintBentLeaf(canvas, pad._imageOf(falling.index), leaf, falling.pose);
+      paintBentLeaf(
+        canvas,
+        pad._imageOf(falling.index),
+        leaf,
+        falling.pose,
+        shadow: _shadow,
+      );
     }
     canvas.restore();
     pad._dropFarImages();
@@ -284,6 +303,7 @@ class _PadPainter extends CustomPainter {
     pad._imageOf(pad._motion.index),
     leaf,
     pad._motion.top,
+    shadow: _shadow,
   );
 
   void _paintFlat(Canvas canvas, Size leaf, int index) {
@@ -301,5 +321,8 @@ class _PadPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_PadPainter old) =>
-      old.version != version || old.scale != scale || old.index != index;
+      old.version != version ||
+      old.look != look ||
+      old.scale != scale ||
+      old.index != index;
 }

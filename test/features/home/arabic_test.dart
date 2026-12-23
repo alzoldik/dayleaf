@@ -46,9 +46,9 @@ void main() {
       }
       await press(find.byTooltip('إغلاق'));
       await press(find.byTooltip('خصّص الأوراق'));
-      await press(find.text('التالي'));
-      await press(find.text('التالي'));
-      await press(find.text('حفظ'));
+      for (final step in ['التالي', 'التالي', 'التالي', 'حفظ']) {
+        await press(find.text(step));
+      }
       await press(find.byTooltip('أضف موعدًا'));
       expect(find.text('ما الخطة؟'), findsOneWidget);
     });
@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('العربية'));
     await tester.pumpAndSettle();
-    expect(find.text('اللون'), findsOneWidget);
+    expect(find.text('التقويم'), findsOneWidget);
     expect(store.saved!.language, _arabic);
     await tester.tap(find.byTooltip('إغلاق'));
     await tester.pumpAndSettle();
@@ -122,7 +122,7 @@ void main() {
     expect(card('قهوة مع نور').textDirection, TextDirection.rtl);
     expect(
       card('قهوة مع نور').style!.fontFamily,
-      Lettering.hand.family(_arabic),
+      Lettering.brush.family(_arabic),
     );
     expect(card('Dentist').textDirection, TextDirection.ltr);
   });

@@ -29,6 +29,7 @@ void paintBentLeaf(
   ui.Image image,
   Size size,
   LeafPose pose, {
+  required Color shadow,
   double opacity = 1,
 }) {
   const count = (_across + 1) * (_down + 1);
@@ -70,7 +71,7 @@ void paintBentLeaf(
     ..drawPath(
       (Path()..addPolygon(edge, true)).shift(Offset(0, 3 + 12 * height)),
       Paint()
-        ..color = const Color(0xFF1D2A24).withValues(alpha: .16 * opacity)
+        ..color = shadow.withValues(alpha: .16 * opacity)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4 + 10 * height),
     )
     ..drawVertices(

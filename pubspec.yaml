@@ -46,7 +46,20 @@ flutter:
     - family: Marhey
       fonts:
         - asset: assets/fonts/Marhey.ttf
-    # Has both kinds of letters itself.
+    # These have both kinds of letters themselves.
     - family: Lalezar
       fonts:
         - asset: assets/fonts/Lalezar-Regular.ttf
+    - family: Blaka
+      fonts:
+        - asset: assets/fonts/Blaka.ttf
+    - family: Changa
+      fonts:
+        - asset: assets/fonts/Changa.ttf
+    - family: Rakkas
+      fonts:
+        - asset: assets/fonts/Rakkas.ttf
+    # Only the digits 0 to 9, for a font whose own look too much alike.
+    - family: Rakkas Digits
+      fonts:
+        - asset: assets/fonts/RakkasDigits.ttf

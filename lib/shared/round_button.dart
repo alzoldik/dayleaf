@@ -11,14 +11,14 @@ class ButtonPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-    decoration: const ShapeDecoration(
-      color: AppColors.card,
-      shape: StadiumBorder(),
+    decoration: ShapeDecoration(
+      color: context.colors.card,
+      shape: context.kit.shape(),
       shadows: [
         BoxShadow(
-          color: Color(0x141D2A24),
+          color: context.colors.shadow.withAlpha(0x14),
           blurRadius: 14,
-          offset: Offset(0, 4),
+          offset: const Offset(0, 4),
         ),
       ],
     ),

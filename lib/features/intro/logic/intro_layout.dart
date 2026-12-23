@@ -10,8 +10,8 @@ class IntroLayout {
     required double bottom,
     required double textScale,
     this.fromRight = false,
-  }) : isWide = size.width > size.height * 1.05,
-       _words = 236 * max(1, textScale) + bottom + 18 {
+  }) : isWide = _isWide(size),
+       _words = _text * pow(max(1, textScale), 2) + _controls + bottom + 18 {
     final ground = isWide ? size.height - 54 : wordsTop;
     final room = ground - top - 66;
     final width = min(
@@ -38,6 +38,20 @@ class IntroLayout {
   }
 
   static const padRatio = (316 + 24 + 14) / 340;
+
+  /// How high the text is, and what stands below it: something to choose from,
+  /// the button and the dots.
+  static const _text = 102.0;
+  static const _controls = 168.0;
+
+  static bool _isWide(Size size) => size.width > size.height * 1.05;
+
+  /// How far the text can grow before it takes the place of the pad.
+  static double largestText(Size size, {required double bottom}) {
+    final part = _isWide(size) ? .82 : .62;
+    final room = size.height * part - _controls - bottom - 18;
+    return sqrt(max(1, room / _text));
+  }
 
   final Size size;
 

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:dayleaf/app/app_theme.dart';
-import 'package:dayleaf/features/leaf/presentation/paper_note.dart';
+import 'package:dayleaf/looks/look_kit.dart';
 
 /// A page of a notebook with rings along its upper edge.
 class RingNote extends StatelessWidget {
@@ -14,7 +14,7 @@ class RingNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: const _RingPainter(),
+    painter: _RingPainter(context.kit.note),
     child: Padding(
       padding: const EdgeInsets.only(top: ringHeight),
       child: child,
@@ -23,7 +23,9 @@ class RingNote extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter();
+  const _RingPainter(this.note);
+
+  final NoteKit note;
 
   static const _edge = 15.0;
 
@@ -38,9 +40,9 @@ class _RingPainter extends CustomPainter {
       topRight: const Radius.circular(16),
     );
     canvas
-      ..drawRRect(page(9, _edge - 6), Paint()..color = const Color(0xFFDCD6C2))
-      ..drawRRect(page(4, _edge - 3), Paint()..color = const Color(0xFFEBE6D6))
-      ..drawRRect(page(0, _edge), Paint()..color = notePaper);
+      ..drawRRect(page(9, _edge - 6), Paint()..color = note.below.$1)
+      ..drawRRect(page(4, _edge - 3), Paint()..color = note.below.$2)
+      ..drawRRect(page(0, _edge), Paint()..color = note.paper);
 
     final count = (size.width / 34).floor();
     final gap = size.width / count;
@@ -48,7 +50,7 @@ class _RingPainter extends CustomPainter {
       final x = gap * (i + .5);
       canvas.drawOval(
         Rect.fromCenter(center: Offset(x, _edge + 13), width: 9, height: 8),
-        Paint()..color = const Color(0xFF4A574F),
+        Paint()..color = note.hole,
       );
       final ring = Path()
         ..moveTo(x + 1.5, _edge + 13)
@@ -61,7 +63,7 @@ class _RingPainter extends CustomPainter {
         ..drawPath(
           ring,
           pen
-            ..color = AppColors.cloth
+            ..color = note.colors.cloth
             ..strokeWidth = 4,
         )
         ..drawPath(
@@ -74,5 +76,5 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => false;
+  bool shouldRepaint(_RingPainter old) => old.note != note;
 }

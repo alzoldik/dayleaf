@@ -161,6 +161,7 @@ class _LayoutStepState extends State<LayoutStep> {
             onPanCancel: _drop,
             child: CustomPaint(
               painter: StillPadPainter(
+                look: style.look,
                 version: (style, part),
                 paintPage: (canvas) {
                   paintLeaf(canvas, widget.day, style, const []);
@@ -171,7 +172,7 @@ class _LayoutStepState extends State<LayoutStep> {
                         const Radius.circular(8),
                       ),
                       Paint()
-                        ..color = AppColors.accent
+                        ..color = style.kit.colors.accent
                         ..style = PaintingStyle.stroke
                         ..strokeWidth = 1.4,
                     );
@@ -238,12 +239,14 @@ class _LayoutStepState extends State<LayoutStep> {
             size: 20,
           ),
           backgroundColor: const Color(0x00FFFFFF),
-          selectedColor: AppColors.card,
+          selectedColor: context.colors.card,
           side: BorderSide(
-            color: _selected == part ? AppColors.accent : AppColors.line,
+            color: _selected == part
+                ? context.colors.accent
+                : context.colors.line,
             width: _selected == part ? 1.6 : 1,
           ),
-          shape: const StadiumBorder(),
+          shape: context.kit.pickedShape(),
         ),
       ActionChip(
         label: Text(context.words.startOver),
@@ -253,7 +256,7 @@ class _LayoutStepState extends State<LayoutStep> {
         },
         backgroundColor: const Color(0x00FFFFFF),
         side: BorderSide.none,
-        shape: const StadiumBorder(),
+        shape: context.kit.pickedShape(),
       ),
     ],
   );

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
@@ -5,8 +6,11 @@ import 'package:flutter/widgets.dart';
 import 'package:dayleaf/features/tear/logic/leaf_flip.dart';
 import 'package:dayleaf/features/tear/presentation/flipping_leaf.dart';
 import 'package:dayleaf/features/tear/presentation/pad_parts.dart';
+import 'package:dayleaf/looks/look.dart';
+import 'package:dayleaf/looks/looks.dart';
 
-typedef PaintPage = void Function(Canvas canvas);
+/// A page, and the colour of its other side.
+typedef PadPage = ({void Function(Canvas canvas) paint, Color back});
 
 /// A pad whose pages blow over one after the other until the last one is on
 /// top. It is as large as a TearPad, so one can take the place of the other.
@@ -15,16 +19,19 @@ class RifflePad extends StatefulWidget {
     super.key,
     required this.pages,
     required this.leafSize,
-    required this.back,
+    required this.look,
+    this.before,
     required this.wind,
   });
 
   /// From the one on top to the one that stays.
-  final List<PaintPage> pages;
+  final List<PadPage> pages;
   final Size leafSize;
+  final Look look;
 
-  /// The colour of the paper's back.
-  final Color back;
+  /// The calendar it was until now. Its cover turns into the new one in the
+  /// middle of the wind.
+  final Look? before;
 
   /// 0 before the first page moves and 1 when the last one is still.
   final Animation<double> wind;
@@ -65,9 +72,9 @@ class _RifflePadState extends State<RifflePad> {
     final canvas = Canvas(recorder)..scale(scale);
     canvas.drawRect(
       Rect.fromLTWH(0, leaf.height, leaf.width, backStrip),
-      Paint()..color = widget.back,
+      Paint()..color = widget.pages[page].back,
     );
-    widget.pages[page](canvas);
+    widget.pages[page].paint(canvas);
     final picture = recorder.endRecording();
     final image = picture.toImageSync(
       (leaf.width * scale).ceil(),
@@ -100,11 +107,13 @@ class _RifflePadState extends State<RifflePad> {
 class _RifflePainter extends CustomPainter {
   _RifflePainter(this.pad, this.scale)
     : pages = pad.widget.pages,
+      look = pad.widget.look,
       super(repaint: pad.widget.wind);
 
   final _RifflePadState pad;
   final double scale;
-  final List<PaintPage> pages;
+  final List<PadPage> pages;
+  final Look look;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -125,7 +134,7 @@ class _RifflePainter extends CustomPainter {
     canvas
       ..scale(scale)
       ..translate(0, bindingHeight);
-    paintLeafStack(canvas, leaf, 3, (_) => pad._imageOf(turning));
+    paintLeafStack(canvas, leaf, 3, (_) => pad._imageOf(turning), look.kit);
     final image = pad._imageOf(top);
     canvas.drawImageRect(
       image,
@@ -138,7 +147,7 @@ class _RifflePainter extends CustomPainter {
       Offset.zero & leaf,
       Paint()..filterQuality = FilterQuality.medium,
     );
-    paintBinding(canvas, leaf);
+    _paintBinding(canvas, leaf.width, wind);
     // A page that set off earlier is higher up, so it goes over the others.
     for (final (page, t) in flying) {
       paintFlippingLeaf(
@@ -146,11 +155,27 @@ class _RifflePainter extends CustomPainter {
         pad._imageOf(page),
         leaf,
         LeafFlip(Curves.easeInOut.transform(t), lean: page.isEven ? 1 : -.7),
+        shadow: look.kit.colors.shadow,
       );
     }
   }
 
+  void _paintBinding(Canvas canvas, double width, double wind) {
+    final before = pad.widget.before ?? look;
+    // A board with a cover on each side, which turns around its middle.
+    final turn = before == look
+        ? -1.0
+        : cos(pi * ((wind - .25) / .5).clamp(0.0, 1.0));
+    canvas
+      ..save()
+      ..translate(0, -bindingHeight / 2)
+      ..scale(1, max(turn.abs(), .02))
+      ..translate(0, bindingHeight / 2);
+    (turn > 0 ? before : look).kit.paintBinding(canvas, width, bindingHeight);
+    canvas.restore();
+  }
+
   @override
   bool shouldRepaint(_RifflePainter old) =>
-      old.pages != pages || old.scale != scale;
+      old.pages != pages || old.scale != scale || old.look != look;
 }

@@ -146,7 +146,7 @@ class _TextToolState extends State<TextTool> {
                     hintText: words.writeSomething,
                     hintTextDirection: context.language.direction,
                     counterText: '',
-                    fillColor: AppColors.card,
+                    fillColor: context.colors.card,
                   ),
                 ),
               ),
@@ -165,14 +165,14 @@ class _TextToolState extends State<TextTool> {
           ),
           const SizedBox(height: 10),
           _choices([
-            for (final letters in TextLetters.values)
+            for (final letters in context.kit.hands)
               _Choice(
                 label: words.lettersName(letters.name),
                 piece: _look.copyWith(
                   text: short,
                   letters: letters,
                   look: TextLook.plain,
-                  color: 0xFF1D2A24,
+                  color: context.colors.ink.toARGB32(),
                 ),
                 isOn: letters == _look.letters,
                 onTap: () => _setLook(_look.copyWith(letters: letters)),
@@ -228,7 +228,11 @@ class _TextToolState extends State<TextTool> {
               alignment: AlignmentDirectional.centerStart,
               child: Text(
                 label,
-                style: context.plain(12.5, color: AppColors.soft, weight: 700),
+                style: context.plain(
+                  12.5,
+                  color: context.colors.soft,
+                  weight: 700,
+                ),
               ),
             ),
           ),
@@ -259,15 +263,15 @@ class _TextToolState extends State<TextTool> {
               height: 40,
               alignment: Alignment.center,
               decoration: ShapeDecoration(
-                color: _look.edgeWidth == width ? AppColors.card : null,
-                shape: const StadiumBorder(),
+                color: _look.edgeWidth == width ? context.colors.card : null,
+                shape: context.kit.pickedShape(),
               ),
               child: Container(
                 width: 30,
                 height: width * 1.6,
-                decoration: const ShapeDecoration(
-                  color: AppColors.ink,
-                  shape: StadiumBorder(),
+                decoration: ShapeDecoration(
+                  color: context.colors.ink,
+                  shape: const StadiumBorder(),
                 ),
               ),
             ),
@@ -302,23 +306,30 @@ class _Choice extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         decoration: BoxDecoration(
-          color: isOn ? const Color(0xFFD5E5CC) : AppColors.card,
+          color: isOn ? context.colors.chosen : context.colors.card,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isOn ? AppColors.cloth : const Color(0x002F5D4A),
+            color: context.colors.cloth.withAlpha(isOn ? 0xFF : 0),
             width: 1.6,
           ),
         ),
-        child: CustomPaint(painter: _ChoicePainter(piece), size: Size.infinite),
+        child: CustomPaint(
+          painter: _ChoicePainter(
+            piece,
+            isOn ? context.colors.chosen : context.colors.card,
+          ),
+          size: Size.infinite,
+        ),
       ),
     ),
   );
 }
 
 class _ChoicePainter extends CustomPainter {
-  const _ChoicePainter(this.piece);
+  const _ChoicePainter(this.piece, this.card);
 
   final TextPiece piece;
+  final Color card;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -332,9 +343,10 @@ class _ChoicePainter extends CustomPainter {
           .72,
         ].reduce(min),
       );
-    paintWriting(canvas, piece);
+    paintWriting(canvas, piece, on: card);
   }
 
   @override
-  bool shouldRepaint(_ChoicePainter old) => old.piece != piece;
+  bool shouldRepaint(_ChoicePainter old) =>
+      old.piece != piece || old.card != card;
 }

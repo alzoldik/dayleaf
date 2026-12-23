@@ -95,10 +95,10 @@ class ColorRow extends StatelessWidget {
                   ? const SweepGradient(colors: rainbow)
                   : null,
               shape: BoxShape.circle,
-              border: Border.all(color: AppColors.card, width: 3),
+              border: Border.all(color: context.colors.card, width: 3),
               boxShadow: [
                 BoxShadow(
-                  color: isOn ? AppColors.ink : AppColors.line,
+                  color: isOn ? context.colors.ink : context.colors.line,
                   spreadRadius: isOn ? 2 : 1,
                 ),
               ],

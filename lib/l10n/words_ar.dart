@@ -152,7 +152,8 @@ class WordsAr extends Words {
   String get helloTitle => 'ورقة لكل يوم';
 
   @override
-  String get helloBody => 'تقويم ورقي تقطع أوراقه وترسم عليها وتزيّنها.';
+  String get helloBody =>
+      'تقويم ورقي تقطع أوراقه وترسم عليها وتزيّنها.\nاختر تقويمك.';
 
   @override
   String get start => 'ابدأ';
@@ -210,6 +211,27 @@ class WordsAr extends Words {
       'butter': 'زبدي',
       'lilac': 'ليلكي',
       'night': 'ليلي',
+      'violet': 'بنفسجي',
+      'blood': 'قرمزي',
+      'midnight': 'كحلي',
+      'graveyard': 'طحلبي',
+      'amber': 'عنبري',
+      'ash': 'رمادي',
+      'parchment': 'عتيق',
+      'chalk': 'طباشيري',
+      'rust': 'صدئ',
+      'blueprint': 'هندسي',
+      'army': 'زيتي',
+      'kraft': 'كرافت',
+      'steel': 'فولاذي',
+      'carbon': 'كربوني',
+      'newsprint': 'جرائد',
+      'rosewater': 'ماء الورد',
+      'seaside': 'بحري',
+      'pistachio': 'فستقي',
+      'saffron': 'زعفراني',
+      'mulberry': 'توتي',
+      'indigo': 'نيلي',
       'other': '',
     });
     return '$_temp0';
@@ -227,6 +249,18 @@ class WordsAr extends Words {
       'ruled': 'مسطّر',
       'dotted': 'منقّط',
       'squared': 'مربعات',
+      'frame': 'إطار',
+      'webs': 'خيوط العنكبوت',
+      'starlight': 'ضوء النجوم',
+      'damask': 'دمشقي',
+      'graph': 'بياني',
+      'logbook': 'سجل',
+      'pegboard': 'مثقّب',
+      'isometric': 'مجسّم',
+      'almanac': 'نتيجة',
+      'ledger': 'دفتر',
+      'patchwork': 'خيامية',
+      'copybook': 'كراسة',
       'other': '',
     });
     return '$_temp0';
@@ -243,6 +277,21 @@ class WordsAr extends Words {
       'sunrise': 'الشروق',
       'sunset': 'الغروب',
       'art': 'الرسمة',
+      'other': '',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get calendar => 'التقويم';
+
+  @override
+  String calendarName(String name) {
+    String _temp0 = intl.Intl.selectLogic(name, {
+      'garden': 'الجنينة',
+      'dracula': 'دراكولا',
+      'workshop': 'الورشة',
+      'oldtime': 'نتيجة زمان',
       'other': '',
     });
     return '$_temp0';
@@ -375,6 +424,42 @@ class WordsAr extends Words {
       'cloud': 'ملصق سحابة',
       'gift': 'ملصق هدية',
       'star': 'ملصق نجمة',
+      'bat': 'ملصق خفاش',
+      'fangs': 'ملصق أنياب',
+      'skull': 'ملصق جمجمة',
+      'pumpkin': 'ملصق يقطينة',
+      'rose': 'ملصق وردة',
+      'raven': 'ملصق غراب',
+      'potion': 'ملصق جرعة سحرية',
+      'coffin': 'ملصق تابوت',
+      'candle': 'ملصق شمعة',
+      'ghost': 'ملصق شبح',
+      'spider': 'ملصق عنكبوت',
+      'goblet': 'ملصق كأس',
+      'motorbike': 'ملصق دراجة نارية',
+      'gamepad': 'ملصق ذراع ألعاب',
+      'dumbbell': 'ملصق أثقال',
+      'football': 'ملصق كرة قدم',
+      'flame': 'ملصق لهب',
+      'helmet': 'ملصق خوذة',
+      'trophy': 'ملصق كأس بطولة',
+      'gear': 'ملصق ترس',
+      'headphones': 'ملصق سماعات',
+      'glove': 'ملصق قفاز ملاكمة',
+      'compass': 'ملصق بوصلة',
+      'bolt': 'ملصق برق',
+      'radio': 'ملصق راديو',
+      'tea': 'ملصق شاي',
+      'tram': 'ملصق ترام',
+      'tarboosh': 'ملصق طربوش',
+      'cassette': 'ملصق شريط كاسيت',
+      'oud': 'ملصق عود',
+      'gramophone': 'ملصق جرامافون',
+      'telephone': 'ملصق هاتف',
+      'kanaka': 'ملصق كنكة قهوة',
+      'lantern': 'ملصق فانوس',
+      'felucca': 'ملصق مركب شراعي',
+      'television': 'ملصق تلفاز',
       'other': '',
     });
     return '$_temp0';
@@ -400,6 +485,30 @@ class WordsAr extends Words {
       'stripes': 'شريط خطوط',
       'dots': 'شريط نقاط',
       'kraft': 'شريط كرافت',
+      'velvet': 'شريط مخمل',
+      'web': 'شريط خيوط العنكبوت',
+      'bats': 'شريط خفافيش',
+      'chains': 'شريط سلاسل',
+      'drips': 'شريط قطرات',
+      'bones': 'شريط عظام',
+      'moons': 'شريط أقمار',
+      'thorns': 'شريط أشواك',
+      'hazard': 'شريط تحذير',
+      'camo': 'شريط مموّه',
+      'carbon': 'شريط كربون',
+      'ruler': 'شريط مسطرة',
+      'plate': 'شريط معدن',
+      'denim': 'شريط جينز',
+      'strap': 'شريط حزام',
+      'race': 'شريط سباق',
+      'tentmaker': 'شريط خيامية',
+      'news': 'شريط جريدة',
+      'ticket': 'شريط تذاكر',
+      'film': 'شريط فيلم',
+      'tiles': 'شريط بلاط',
+      'kilim': 'شريط كليم',
+      'airmail': 'شريط بريد جوي',
+      'lattice': 'شريط مشربية',
       'other': '',
     });
     return '$_temp0';
@@ -612,6 +721,9 @@ class WordsAr extends Words {
       'serif': 'خط الرقعة',
       'round': 'مستدير',
       'poster': 'ملصق حائط',
+      'gothic': 'قوطي',
+      'heavy': 'عريض',
+      'press': 'مطبعي',
       'other': '',
     });
     return '$_temp0';

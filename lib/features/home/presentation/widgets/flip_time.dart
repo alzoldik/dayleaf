@@ -7,7 +7,6 @@ import 'package:dayleaf/features/home/presentation/widgets/flip_card.dart';
 import 'package:dayleaf/shared/date_words.dart';
 import 'package:dayleaf/shared/dates.dart';
 import 'package:dayleaf/shared/language.dart';
-import 'package:dayleaf/shared/lettering.dart';
 
 /// A time of day on two paper cards, with AM and PM next to them.
 class FlipTime extends StatelessWidget {
@@ -26,7 +25,10 @@ class FlipTime extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(label, style: context.plain(13, color: AppColors.soft, weight: 600)),
+      Text(
+        label,
+        style: context.plain(13, color: context.colors.soft, weight: 600),
+      ),
       FittedBox(
         fit: BoxFit.scaleDown,
         alignment: AlignmentDirectional.centerStart,
@@ -57,7 +59,7 @@ class FlipTime extends StatelessWidget {
         child: Text(
           ':',
           textAlign: TextAlign.center,
-          style: Lettering.title.style(Language.english, 30, height: 1),
+          style: context.letters.title.style(Language.english, 30, height: 1),
         ),
       ),
       FlipCard(
@@ -70,6 +72,7 @@ class FlipTime extends StatelessWidget {
 
   Widget _halves(BuildContext context) {
     final language = context.language;
+    final colors = context.colors;
     final now = language.clockParts(minutes).half;
     return Column(
       children: [
@@ -95,9 +98,7 @@ class FlipTime extends StatelessWidget {
                   height: 25,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: half == now
-                        ? AppColors.cloth
-                        : const Color(0x001D2A24),
+                    color: half == now ? colors.cloth : colors.ink.withAlpha(0),
                     borderRadius: BorderRadius.circular(7),
                   ),
                   child: Text(
@@ -105,7 +106,7 @@ class FlipTime extends StatelessWidget {
                     style: context.plain(
                       language.isArabic ? 16 : 13,
                       height: 1,
-                      color: half == now ? AppColors.card : AppColors.soft,
+                      color: half == now ? colors.onCloth : colors.soft,
                       weight: 750,
                     ),
                   ),

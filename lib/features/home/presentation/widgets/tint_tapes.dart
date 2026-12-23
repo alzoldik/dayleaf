@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:dayleaf/app/app_theme.dart';
-import 'package:dayleaf/features/leaf/art/tint_prints.dart';
 import 'package:dayleaf/features/leaf/art/washi.dart';
 import 'package:dayleaf/features/planner/data/day_event.dart';
+import 'package:dayleaf/looks/look_kit.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
 import 'package:dayleaf/shared/language.dart';
 
@@ -38,7 +38,7 @@ class TintTapes extends StatelessWidget {
                 curve: Curves.easeOutBack,
                 builder: (context, lift, _) => CustomPaint(
                   size: const Size(double.infinity, 48),
-                  painter: _TapePainter(option, lift),
+                  painter: _TapePainter(context.kit, option, lift),
                 ),
               ),
             ),
@@ -49,14 +49,14 @@ class TintTapes extends StatelessWidget {
 }
 
 class _TapePainter extends CustomPainter {
-  const _TapePainter(this.tint, this.lift);
+  const _TapePainter(this.kit, this.tint, this.lift);
 
+  final LookKit kit;
   final EventTint tint;
   final double lift;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final colors = eventColors(tint);
     final length = min(size.width - 9, 74.0);
     final up = lift.clamp(0.0, 1.0);
     canvas
@@ -65,17 +65,10 @@ class _TapePainter extends CustomPainter {
       ..rotate(-.1 * lift)
       ..scale(1 + .08 * lift);
     paintStrip(canvas, length, lift: up * .5, (from, to) {
-      canvas.drawRect(
+      kit.paintTint(
+        canvas,
         Rect.fromLTRB(from, -tapeHeight / 2, to, tapeHeight / 2),
-        Paint()..color = Color.lerp(colors.paper, colors.ink, .1)!,
-      );
-      final (:path, :pen) = tintPrint(
         tint,
-        Rect.fromLTRB(from, -tapeHeight / 2, to, tapeHeight / 2),
-      );
-      canvas.drawPath(
-        path,
-        printPaint(pen)..color = colors.ink.withValues(alpha: .5),
       );
     });
     canvas.restore();
@@ -83,10 +76,11 @@ class _TapePainter extends CustomPainter {
       canvas
         ..translate(size.width / 2 + length / 2 - 7, size.height / 2 - 13)
         ..scale(up);
-      CuteIcon.check.paint(canvas, 21);
+      CuteIcon.check.paint(canvas, 21, kit.note.icons);
     }
   }
 
   @override
-  bool shouldRepaint(_TapePainter old) => old.lift != lift || old.tint != tint;
+  bool shouldRepaint(_TapePainter old) =>
+      old.lift != lift || old.tint != tint || old.kit != kit;
 }

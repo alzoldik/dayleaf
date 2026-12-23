@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import 'package:dayleaf/app/app_theme.dart';
+import 'package:dayleaf/features/photos/presentation/widgets/camera_colors.dart';
 
 /// Where the user should hold the subject.
 Rect subjectFrame(Size screen) => Rect.fromCenter(
@@ -38,7 +38,7 @@ class SubjectFramePainter extends CustomPainter {
         ..scale(x, y);
       for (final (color, width) in const [
         (Color(0x591D2A24), 8.0),
-        (AppColors.card, 4.5),
+        (cameraLight, 4.5),
       ]) {
         canvas.drawPath(
           corner,
@@ -71,14 +71,14 @@ class SubjectEdgePainter extends CustomPainter {
     final shown = grow.value.clamp(0.0, 1.0);
     canvas.drawRect(
       Offset.zero & size,
-      Paint()..color = AppColors.ink.withValues(alpha: .42 * shown),
+      Paint()..color = cameraDark.withValues(alpha: .42 * shown),
     );
     final source =
         Offset.zero & Size(subject.width.toDouble(), subject.height.toDouble());
     final reach = 11 * grow.value;
     final white = Paint()
       ..filterQuality = FilterQuality.low
-      ..colorFilter = const ColorFilter.mode(AppColors.card, BlendMode.srcIn);
+      ..colorFilter = const ColorFilter.mode(cameraLight, BlendMode.srcIn);
     for (var i = 0; i < 24; i++) {
       canvas.drawImageRect(
         subject,

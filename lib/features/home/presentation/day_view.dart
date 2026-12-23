@@ -9,6 +9,7 @@ import 'package:dayleaf/features/home/presentation/widgets/event_card.dart';
 import 'package:dayleaf/features/leaf/art/done_stamp.dart';
 import 'package:dayleaf/features/leaf/leaf_painter.dart';
 import 'package:dayleaf/features/planner/data/day_event.dart';
+import 'package:dayleaf/features/planner/data/leaf_style.dart';
 import 'package:dayleaf/features/planner/logic/journal_model.dart';
 import 'package:dayleaf/features/tear/presentation/tear_pad.dart';
 import 'package:dayleaf/shared/date_words.dart';
@@ -150,12 +151,7 @@ class _DayViewState extends State<DayView> with SingleTickerProviderStateMixin {
           Positioned.fromRect(
             rect: widget.layout.leaf,
             child: IgnorePointer(
-              child: CustomPaint(
-                painter: _StampPainter(
-                  _press,
-                  fromRight: context.language.isArabic,
-                ),
-              ),
+              child: CustomPaint(painter: _StampPainter(_press, model.style)),
             ),
           ),
       ],
@@ -167,6 +163,7 @@ class _DayViewState extends State<DayView> with SingleTickerProviderStateMixin {
     return TearPad(
       index: daysBetween(_firstDay, day),
       leafSize: leafSize,
+      look: model.style.look,
       hidden: widget.padHidden,
       version: (
         model.leafVersion,
@@ -183,7 +180,8 @@ class _DayViewState extends State<DayView> with SingleTickerProviderStateMixin {
           paintDoneStamp(
             canvas,
             leafSize,
-            fromRight: model.style.language.isArabic,
+            look: model.style.look,
+            language: model.style.language,
           );
         }
       },
@@ -199,10 +197,10 @@ class _DayViewState extends State<DayView> with SingleTickerProviderStateMixin {
 
 /// The stamp on its way down.
 class _StampPainter extends CustomPainter {
-  _StampPainter(this.press, {required this.fromRight}) : super(repaint: press);
+  _StampPainter(this.press, this.style) : super(repaint: press);
 
   final Animation<double> press;
-  final bool fromRight;
+  final LeafStyle style;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -210,11 +208,17 @@ class _StampPainter extends CustomPainter {
     final down = const Interval(.62, 1).transform(press.value);
     if (down == 0) return;
     canvas.scale(size.width / leafSize.width);
-    paintDoneStamp(canvas, leafSize, fromRight: fromRight, press: down);
+    paintDoneStamp(
+      canvas,
+      leafSize,
+      look: style.look,
+      language: style.language,
+      press: down,
+    );
   }
 
   @override
-  bool shouldRepaint(_StampPainter old) => old.fromRight != fromRight;
+  bool shouldRepaint(_StampPainter old) => old.style != style;
 }
 
 /// The tasks grow faint while their page is pulled. Once the page is gone they
@@ -278,7 +282,7 @@ class _Events extends StatelessWidget {
           padding: const EdgeInsets.only(top: 14),
           child: TextButton(
             onPressed: onAdd,
-            style: TextButton.styleFrom(foregroundColor: AppColors.soft),
+            style: TextButton.styleFrom(foregroundColor: context.colors.soft),
             child: Text(context.words.nothingPlanned),
           ),
         ),

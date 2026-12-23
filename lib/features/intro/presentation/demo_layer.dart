@@ -4,52 +4,59 @@ import 'package:flutter/widgets.dart';
 
 import 'package:dayleaf/features/leaf/leaf_painter.dart';
 import 'package:dayleaf/features/planner/data/leaf_piece.dart';
+import 'package:dayleaf/looks/look_kit.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
 import 'package:dayleaf/shared/language.dart';
 
-/// What the introduction puts on the page by itself, in this order.
-final demoRing = StrokePiece(
-  color: 0xFFD9482B,
-  width: 6,
-  points: [
-    for (var i = 0; i <= 40; i++)
-      Offset(
-        170 + (84 + i * .16) * cos(-1.1 - i * .172),
-        147 + (71 + i * .12) * sin(-1.1 - i * .172),
-      ),
-  ],
-);
-const demoSticker = StickerPiece(
-  sticker: 'strawberry',
-  place: Placement(Offset(286, 216), scale: 1.12, angle: .14),
+/// What the introduction puts on the page by itself, in this order: a line, a
+/// sticker and a tape of the calendar.
+typedef Demo = ({StrokePiece ring, StickerPiece sticker, TapePiece tape});
+
+Demo demoOf(LookKit kit, Language language) => (
+  ring: StrokePiece(color: kit.penColor, width: 6, points: _ring),
+  sticker: StickerPiece(
+    sticker: kit.guests.first,
+    place: const Placement(Offset(286, 216), scale: 1.12, angle: .14),
+  ),
+  // On the side without the weather.
+  tape: TapePiece(
+    washi: kit.tapes.first.name,
+    length: 132,
+    place: language.isArabic
+        ? const Placement(Offset(88, 288), angle: .05)
+        : const Placement(Offset(252, 288), angle: -.05),
+  ),
 );
 
-/// On the side without the weather.
-TapePiece demoTape(Language language) => TapePiece(
-  washi: 'gingham',
-  length: 132,
-  place: language.isArabic
-      ? const Placement(Offset(88, 288), angle: .05)
-      : const Placement(Offset(252, 288), angle: -.05),
-);
+final _ring = [
+  for (var i = 0; i <= 40; i++)
+    Offset(
+      170 + (84 + i * .16) * cos(-1.1 - i * .172),
+      147 + (71 + i * .12) * sin(-1.1 - i * .172),
+    ),
+];
 
 /// Pieces on their way to the page: drawn by a pencil, laid or dropped.
 class DemoPainter extends CustomPainter {
   DemoPainter({
     required this.demo,
+    required this.time,
     required this.clock,
     required this.falling,
-    required this.tape,
-  }) : super(repaint: Listenable.merge([demo, clock]));
+    required this.pencil,
+  }) : super(repaint: Listenable.merge([time, clock]));
+
+  final Demo demo;
 
   /// 0 before the first line and 1 when all three are there.
-  final Animation<double> demo;
+  final Animation<double> time;
   final ValueNotifier<double> clock;
 
   /// Stickers from the user's finger, with the second they were dropped.
   final List<(StickerPiece, double)> falling;
 
-  final TapePiece tape;
+  /// What the pencil is painted with.
+  final IconInks pencil;
 
   static const landing = .3;
 
@@ -59,25 +66,26 @@ class DemoPainter extends CustomPainter {
       ..scale(size.width / leafSize.width)
       ..save()
       ..clipPath(leafOutline);
-    final t = demo.value;
+    final (:ring, :sticker, :tape) = demo;
+    final t = time.value;
     double part(double from, double to) =>
         ((t - from) / (to - from)).clamp(0.0, 1.0);
     final running = t > 0 && t < 1;
     final line = Curves.easeInOut.transform(part(.08, .42));
     if (running) {
-      final drawn = max(1, (line * demoRing.points.length).round());
+      final drawn = max(1, (line * ring.points.length).round());
       if (line > 0) {
         paintPiece(
           canvas,
           StrokePiece(
-            color: demoRing.color,
-            width: demoRing.width,
-            points: demoRing.points.sublist(0, drawn),
+            color: ring.color,
+            width: ring.width,
+            points: ring.points.sublist(0, drawn),
           ),
         );
       }
       final drop = part(.48, .62);
-      if (drop > 0) _drop(canvas, demoSticker, drop);
+      if (drop > 0) _drop(canvas, sticker, drop);
       final laid = Curves.easeInOut.transform(part(.7, .96));
       if (laid > 0) {
         final length = 12 + (tape.length - 12) * laid;
@@ -122,8 +130,7 @@ class DemoPainter extends CustomPainter {
 
   void _pencil(Canvas canvas, double line, double enter, double leave) {
     const width = 132.0;
-    final points = demoRing.points;
-    final tip = points[((points.length - 1) * line).round()];
+    final tip = _ring[((_ring.length - 1) * line).round()];
     final away =
         Curves.easeOut.transform(1 - enter) + Curves.easeIn.transform(leave);
     canvas
@@ -134,7 +141,7 @@ class DemoPainter extends CustomPainter {
         tip.dy - width * .32 + 60 * away,
       )
       ..rotate(.05 * sin(line * 40));
-    CuteIcon.pencil.paint(canvas, width);
+    CuteIcon.pencil.paint(canvas, width, pencil);
     canvas.restore();
   }
 

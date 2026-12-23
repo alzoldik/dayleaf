@@ -66,12 +66,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Customize pages'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Next'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Save'));
-      await tester.pumpAndSettle();
+      for (final step in ['Next', 'Next', 'Next', 'Save']) {
+        await tester.tap(find.text(step));
+        await tester.pumpAndSettle();
+      }
       await tester.tap(find.byTooltip('Add an event'));
       await tester.pumpAndSettle();
     });
@@ -182,6 +180,8 @@ void main() {
   testWidgets('colour, paper and layout are saved together', (tester) async {
     final store = await openApp(tester, store: MemoryStore(const Journal()));
     await tester.tap(find.byTooltip('Customize pages'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
     await _tearPage(tester);
     await tester.tap(find.text('Next'));

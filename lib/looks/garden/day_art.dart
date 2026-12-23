@@ -2,7 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:dayleaf/features/leaf/art/brush.dart';
-import 'package:dayleaf/features/leaf/art/motifs.dart';
+import 'package:dayleaf/looks/garden/motifs.dart';
 import 'package:dayleaf/shared/dates.dart';
 
 typedef _Touch = ({Offset at, double size, double angle});
@@ -29,7 +29,7 @@ const _arrangements = <List<_Touch>>[
 const _dabs = [0xFF4F86B8, 0xFF5C8A4E, 0xFFE98A2E, 0xFFE07A8B];
 
 /// The drawing printed on a day. Neighbouring days never share one.
-void paintDayArt(Canvas canvas, DateTime day, {required Color ink}) {
+void paintBrushArt(Canvas canvas, DateTime day, {required Color ink}) {
   final number = daysBetween(DateTime(2000), day);
   final motif = Motif.values[(number * 5) % Motif.values.length];
   final touches = _arrangements[(number + number ~/ 12) % _arrangements.length];

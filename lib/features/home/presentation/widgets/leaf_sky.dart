@@ -145,7 +145,9 @@ class _SkyPainter extends CustomPainter {
           const Radius.circular(8),
         ),
         Paint()
-          ..color = const Color(0xFF1D2A24).withValues(alpha: .12 + lift * .1)
+          ..color = sky.model.style.kit.colors.shadow.withValues(
+            alpha: .12 + lift * .1,
+          )
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, 1 + lift * 9),
       );
     final target = Rect.fromCenter(

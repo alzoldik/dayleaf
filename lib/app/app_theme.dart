@@ -1,61 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import 'package:dayleaf/features/planner/data/day_event.dart';
+import 'package:dayleaf/looks/look.dart';
+import 'package:dayleaf/looks/look_colors.dart';
+import 'package:dayleaf/looks/look_kit.dart';
+import 'package:dayleaf/looks/looks.dart';
 import 'package:dayleaf/shared/language.dart';
-import 'package:dayleaf/shared/lettering.dart';
 
-abstract final class AppColors {
-  static const desk = Color(0xFFE9EDE5);
-  static const card = Color(0xFFFBFCF9);
-  static const ink = Color(0xFF1D2A24);
-  static const soft = Color(0xFF5F6D65);
-  static const line = Color(0xFFD3DACE);
-  static const cloth = Color(0xFF2F5D4A);
-  static const accent = Color(0xFFC9431F);
-}
+/// The calendar on the screen: its colours and its lettering.
+extension Looking on BuildContext {
+  ThemeData get _theme => Theme.of(this);
 
-/// The paper of an event and the ink on it.
-({Color paper, Color ink}) eventColors(EventTint tint) => switch (tint) {
-  EventTint.leaf => (
-    paper: const Color(0xFFD5E5CC),
-    ink: const Color(0xFF41703A),
-  ),
-  EventTint.sky => (
-    paper: const Color(0xFFD0E2EF),
-    ink: const Color(0xFF32668F),
-  ),
-  EventTint.plum => (
-    paper: const Color(0xFFE1D6EC),
-    ink: const Color(0xFF6D4E98),
-  ),
-  EventTint.clay => (
-    paper: const Color(0xFFF5D6C9),
-    ink: const Color(0xFFA64526),
-  ),
-  EventTint.sun => (
-    paper: const Color(0xFFF6E6B4),
-    ink: const Color(0xFF80600B),
-  ),
-};
+  Look get look => _theme.extension<_LookMark>()!.look;
+  LookKit get kit => look.kit;
 
-/// The lettering of the language on the screen.
-extension Letters on BuildContext {
+  /// Those of a note, on a note.
+  LookColors get colors => _theme.extension<LookColors>()!;
+  LookLetters get letters => _theme.extension<LookLetters>()!;
+
   TextStyle title(
     double size, {
-    Color color = AppColors.ink,
+    Color? color,
     double height = 1.1,
     bool italic = true,
-  }) => Lettering.title.style(
+  }) => letters.title.style(
     language,
     size,
-    color: color,
+    color: color ?? colors.ink,
     // Arabic letters reach further below the line.
     height: language.isArabic ? height * 1.2 : height,
     italic: italic,
   );
 
   TextStyle plain(double size, {Color? color, double? height, int? weight}) =>
-      Lettering.plain.style(
+      letters.plain.style(
         language,
         size,
         color: color,
@@ -64,37 +42,110 @@ extension Letters on BuildContext {
       );
 }
 
-ThemeData appTheme(Language language) => ThemeData(
-  colorScheme: const ColorScheme.light(
-    primary: AppColors.ink,
-    onPrimary: AppColors.card,
-    surface: AppColors.card,
-    onSurface: AppColors.ink,
-    error: AppColors.accent,
-  ),
-  scaffoldBackgroundColor: AppColors.desk,
-  fontFamily: Lettering.plain.family(language),
-  fontFamilyFallback: Lettering.plain.partner(language),
-  filledButtonTheme: FilledButtonThemeData(
-    style: FilledButton.styleFrom(
-      minimumSize: const Size.fromHeight(52),
-      shape: const StadiumBorder(),
-      textStyle: Lettering.plain.style(language, 16.5, weight: 700),
+/// [onNote] is for what stands on a note, which is another paper.
+ThemeData appTheme(Look look, Language language, {bool onNote = false}) =>
+    _themes[(look, language, onNote)] ??= _themeOf(look, language, onNote);
+
+final _themes = <(Look, Language, bool), ThemeData>{};
+
+ThemeData _themeOf(Look look, Language language, bool onNote) {
+  final kit = look.kit;
+  final colors = onNote ? kit.note.colors : kit.colors;
+  final plain = kit.letters.plain;
+  return ThemeData(
+    colorScheme: ColorScheme.light(
+      brightness: colors.isDark ? Brightness.dark : Brightness.light,
+      primary: colors.action,
+      onPrimary: colors.onAction,
+      surface: colors.card,
+      onSurface: colors.ink,
+      onSecondaryContainer: colors.ink,
+      error: colors.accent,
     ),
-  ),
-  textButtonTheme: TextButtonThemeData(
-    style: TextButton.styleFrom(
-      textStyle: Lettering.plain.style(language, 16, weight: 700),
+    scaffoldBackgroundColor: colors.desk,
+    fontFamily: plain.family(language),
+    fontFamilyFallback: plain.partner(language),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size.fromHeight(52),
+        shape: kit.pickedShape(1.2),
+        textStyle: plain.style(language, 16.5, weight: 700),
+      ),
     ),
-  ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: AppColors.desk,
-    hintStyle: const TextStyle(color: AppColors.soft),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide.none,
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: colors.ink,
+        textStyle: plain.style(language, 16, weight: 700),
+      ),
     ),
-  ),
-);
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: colors.desk,
+      hintStyle: TextStyle(color: colors.soft),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide.none,
+      ),
+    ),
+    extensions: [
+      _LookMark(look),
+      colors,
+      kit.letters,
+      onNote ? kit.note.icons : kit.icons,
+    ],
+  );
+}
+
+class _LookMark extends ThemeExtension<_LookMark> {
+  const _LookMark(this.look);
+
+  final Look look;
+
+  @override
+  _LookMark copyWith() => this;
+
+  @override
+  _LookMark lerp(_LookMark? other, double t) => t < .5 ? this : other!;
+}
+
+/// Dresses everything below it as one of the calendars, and changes softly
+/// when it becomes another.
+class Dressed extends StatelessWidget {
+  const Dressed({super.key, required this.look, required this.child});
+
+  final Look look;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: look.kit.colors.isDark
+        ? SystemUiOverlayStyle.light
+        : SystemUiOverlayStyle.dark,
+    child: AnimatedTheme(
+      data: appTheme(look, context.language),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 420),
+      child: child,
+    ),
+  );
+}
+
+/// What stands on a note takes the colours of its paper.
+class OnNote extends StatelessWidget {
+  const OnNote({super.key, required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) => Theme(
+    data: appTheme(context.look, context.language, onNote: true),
+    child: Builder(
+      builder: (context) => DefaultTextStyle.merge(
+        style: TextStyle(color: context.colors.ink),
+        child: builder(context),
+      ),
+    ),
+  );
+}

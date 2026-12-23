@@ -21,7 +21,6 @@ import 'package:dayleaf/features/reminders/logic/reminder_plan.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
 import 'package:dayleaf/shared/date_words.dart';
 import 'package:dayleaf/shared/language.dart';
-import 'package:dayleaf/shared/lettering.dart';
 import 'package:dayleaf/shared/round_button.dart';
 
 /// What to do after the sheet closes. Null means nothing changed.
@@ -51,16 +50,18 @@ Future<EventEdit?> showEventSheet(
   isScrollControlled: true,
   useSafeArea: true,
   backgroundColor: Colors.transparent,
-  barrierColor: const Color(0x6B1D2A24),
+  barrierColor: context.colors.barrier,
   elevation: 0,
   constraints: const BoxConstraints(maxWidth: 520),
-  builder: (context) => _EventSheet(
-    day: day,
-    now: now,
-    event: event,
-    name: event?.nameIn(context.words),
-    favourites: favourites,
-    canRemind: canRemind,
+  builder: (_) => OnNote(
+    builder: (context) => _EventSheet(
+      day: day,
+      now: now,
+      event: event,
+      name: event?.nameIn(context.words),
+      favourites: favourites,
+      canRemind: canRemind,
+    ),
   ),
 );
 
@@ -349,10 +350,12 @@ class _EventSheetState extends State<_EventSheet> {
                     onTap: () {},
                   ),
                 ),
-                const PositionedDirectional(
+                PositionedDirectional(
                   top: 0,
                   end: 46,
-                  child: CustomPaint(painter: _Tape()),
+                  child: CustomPaint(
+                    painter: _TapePainter(context.kit.note.smallTape),
+                  ),
                 ),
               ],
             ),
@@ -371,41 +374,45 @@ class _EventSheetState extends State<_EventSheet> {
   }) {
     final language = context.language;
     final written = Language.ofText(text.text) ?? language;
-    TextStyle hand(Language language, Color color) => Lettering.hand.style(
-      language,
-      size,
-      height: language.isArabic ? 1.4 : 1.15,
-      color: color,
-    );
-    const rule = UnderlineInputBorder(
-      borderSide: BorderSide(color: Color(0xFFC9CFC0), width: 1.3),
+    final note = context.kit.note;
+    TextStyle hand(Language language, Color color) =>
+        context.letters.hand.style(
+          language,
+          size,
+          height: language.isArabic ? 1.4 : 1.15,
+          color: color,
+        );
+    final rule = UnderlineInputBorder(
+      borderSide: BorderSide(color: note.writingLine, width: 1.3),
     );
     return TextField(
       controller: text,
       textCapitalization: TextCapitalization.sentences,
       textInputAction: next ? TextInputAction.next : TextInputAction.done,
       textDirection: written.direction,
-      style: hand(written, AppColors.ink),
-      cursorColor: AppColors.accent,
+      style: hand(written, context.colors.ink),
+      cursorColor: context.colors.accent,
       decoration: InputDecoration(
         isDense: true,
         filled: false,
         hintText: hint,
         hintTextDirection: language.direction,
-        hintStyle: hand(language, const Color(0xFF7D897F)),
+        hintStyle: hand(language, note.hint),
         contentPadding: const EdgeInsets.fromLTRB(2, 9, 2, 7),
         border: rule,
         enabledBorder: rule,
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: AppColors.cloth, width: 2),
+        focusedBorder: UnderlineInputBorder(
+          borderSide: BorderSide(color: context.colors.cloth, width: 2),
         ),
       ),
     );
   }
 }
 
-class _Tape extends CustomPainter {
-  const _Tape();
+class _TapePainter extends CustomPainter {
+  const _TapePainter(this.tape);
+
+  final Washi tape;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -413,9 +420,9 @@ class _Tape extends CustomPainter {
       ..translate(0, 1)
       ..scale(.72)
       ..rotate(.09);
-    paintTape(canvas, Washi.dots, 74);
+    paintTape(canvas, tape, 74);
   }
 
   @override
-  bool shouldRepaint(_Tape old) => false;
+  bool shouldRepaint(_TapePainter old) => old.tape != tape;
 }

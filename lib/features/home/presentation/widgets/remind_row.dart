@@ -63,8 +63,8 @@ class RemindRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 11),
             alignment: Alignment.center,
             decoration: ShapeDecoration(
-              color: isOn ? AppColors.cloth : const Color(0xFFEDE7D4),
-              shape: const StadiumBorder(),
+              color: isOn ? context.colors.cloth : context.kit.note.choice,
+              shape: context.kit.pickedShape(.8),
             ),
             child: Text(
               context.words.remindName(time?.name ?? 'off'),
@@ -72,7 +72,7 @@ class RemindRow extends StatelessWidget {
                 13,
                 height: 1.2,
                 weight: 700,
-                color: isOn ? AppColors.card : AppColors.soft,
+                color: isOn ? context.colors.onCloth : context.colors.soft,
               ),
             ),
           ),

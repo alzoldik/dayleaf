@@ -11,6 +11,7 @@ import 'package:dayleaf/features/planner/data/journal_store.dart';
 import 'package:dayleaf/features/planner/data/leaf_piece.dart';
 import 'package:dayleaf/features/planner/data/leaf_style.dart';
 import 'package:dayleaf/features/planner/data/sample_journal.dart';
+import 'package:dayleaf/looks/look.dart';
 import 'package:dayleaf/shared/dates.dart';
 import 'package:dayleaf/shared/language.dart';
 
@@ -30,6 +31,9 @@ class JournalModel extends ChangeNotifier {
   /// What the user chose, or null to follow the phone.
   final chosenLanguage = ValueNotifier<Language?>(null);
 
+  /// The calendar on the screen. It comes with the style of the pages.
+  final look = ValueNotifier(Look.garden);
+
   LeafStyle get style => _journal.style;
 
   /// Changes only when the look of some page does.
@@ -46,6 +50,7 @@ class JournalModel extends ChangeNotifier {
   @override
   void dispose() {
     chosenLanguage.dispose();
+    look.dispose();
     super.dispose();
   }
 
@@ -76,6 +81,7 @@ class JournalModel extends ChangeNotifier {
     _isNew = saved == null;
     _journal = saved == null ? _sample() : _spoken(saved);
     chosenLanguage.value = saved?.language;
+    look.value = style.look;
     final used = _usedPhotos();
     if (used.isNotEmpty) {
       await photoShelf.fill(used, photos.read);
@@ -208,6 +214,7 @@ class JournalModel extends ChangeNotifier {
 
   Future<void> _change(Journal journal) {
     _journal = journal;
+    look.value = style.look;
     notifyListeners();
     // One after the other, so an older save cannot finish last.
     return _saving = _saving.then((_) async {

@@ -25,7 +25,8 @@ ui.Image drawLeaf(
     paintDoneStamp(
       canvas,
       leafSize,
-      fromRight: model.style.language.isArabic,
+      look: model.style.look,
+      language: model.style.language,
       small: detail == LeafDetail.thumb,
     );
   }
@@ -191,18 +192,19 @@ class _ThumbPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final colors = style.kit.colors;
     final shape = RRect.fromRectAndRadius(
       Offset.zero & size,
       const Radius.circular(3),
     );
     if (thumb.places.inAir.value.contains(thumb.day)) {
-      canvas.drawRRect(shape, Paint()..color = const Color(0x121D2A24));
+      canvas.drawRRect(shape, Paint()..color = colors.ink.withAlpha(0x12));
     } else {
       final image = thumb.thumbs.of(thumb.model, thumb.day, size.width * ratio);
       canvas
         ..drawRRect(
           shape.shift(const Offset(0, 1)),
-          Paint()..color = const Color(0x1F1D2A24),
+          Paint()..color = colors.shadow.withAlpha(0x1F),
         )
         ..drawImageRect(
           image,
@@ -216,7 +218,7 @@ class _ThumbPainter extends CustomPainter {
       canvas.drawRRect(
         shape.inflate(1.5),
         Paint()
-          ..color = const Color(0xFFC9431F)
+          ..color = colors.accent
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2,
       );
@@ -233,7 +235,7 @@ class _ThumbPainter extends CustomPainter {
       canvas.drawPath(
         line.extractPath(0, line.length * drawn),
         Paint()
-          ..color = Color(style.color.isDark ? 0xFFA9D3F0 : 0xFF2F6FA8)
+          ..color = Color(style.sheet.isDark ? 0xFFA9D3F0 : 0xFF2F6FA8)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 11
           ..strokeCap = StrokeCap.round,

@@ -6,6 +6,7 @@ import 'package:dayleaf/features/leaf/art/stickers.dart';
 import 'package:dayleaf/features/leaf/art/washi.dart';
 import 'package:dayleaf/features/photos/data/photo_art.dart';
 import 'package:dayleaf/features/photos/logic/photo_shelf.dart';
+import 'package:dayleaf/looks/looks.dart';
 
 /// Photos are a little larger than drawn stickers, as they have finer detail.
 const _photoSize = 100.0;
@@ -27,7 +28,7 @@ Size stickerSizeOf(String name) {
 void paintStickerNamed(Canvas canvas, String name, {double lift = 0}) {
   final photo = _photo(name);
   if (photo == null) {
-    final sticker = Sticker.named(name);
+    final sticker = stickerNamed(name);
     if (sticker != null) paintSticker(canvas, sticker, lift: lift);
     return;
   }
@@ -70,7 +71,7 @@ void paintTapeNamed(
 }) {
   final photo = _photo(name);
   if (photo == null) {
-    final washi = Washi.named(name);
+    final washi = tapeNamed(name);
     if (washi != null) paintTape(canvas, washi, length, lift: lift);
     return;
   }

@@ -39,12 +39,16 @@ class _PadOpeningState extends State<PadOpening> {
     parent: widget.time,
     curve: const Interval(.24, 1),
   );
-  late final List<PaintPage> _pages = [
+  late final List<PadPage> _pages = [
     for (var i = _days; i >= 0; i--)
-      (canvas) {
-        final day = addDays(widget.today, -i);
-        paintLeaf(canvas, day, widget.model.style, widget.model.piecesOn(day));
-      },
+      (
+        paint: (canvas) {
+          final day = addDays(widget.today, -i);
+          final pieces = widget.model.piecesOn(day);
+          paintLeaf(canvas, day, widget.model.style, pieces);
+        },
+        back: widget.model.style.sheet.back,
+      ),
   ];
 
   @override
@@ -75,11 +79,7 @@ class _PadOpeningState extends State<PadOpening> {
     child: RifflePad(
       pages: _pages,
       leafSize: leafSize,
-      back: Color.lerp(
-        Color(widget.model.style.color.value),
-        const Color(0xFF6B5B3A),
-        .06,
-      )!,
+      look: widget.model.style.look,
       wind: _wind,
     ),
   );

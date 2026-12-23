@@ -2,6 +2,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/painting.dart';
 
+import 'package:dayleaf/looks/look_kit.dart';
+
 const bindingHeight = 24.0;
 
 /// The pages below, which show as thin edges.
@@ -10,7 +12,9 @@ void paintLeafStack(
   Size leaf,
   int left,
   ui.Image Function(int below) imageOf,
+  LookKit kit,
 ) {
+  final shadow = kit.colors.shadow;
   final shape = RRect.fromRectAndCorners(
     Offset.zero & leaf,
     bottomLeft: const Radius.circular(11),
@@ -19,7 +23,7 @@ void paintLeafStack(
   canvas.drawRRect(
     shape.shift(const Offset(0, 14)).deflate(6),
     Paint()
-      ..color = const Color(0x331D2A24)
+      ..color = shadow.withAlpha(0x33)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
   );
   for (var i = left; i > 0; i--) {
@@ -45,56 +49,19 @@ void paintLeafStack(
         Paint()
           ..filterQuality = FilterQuality.medium
           ..colorFilter = ColorFilter.mode(
-            Color.fromRGBO(29, 42, 36, .05 + i * .035),
+            shadow.withValues(alpha: .05 + i * .035),
             BlendMode.srcATop,
           ),
-      )
-      ..restore();
-  }
-}
-
-/// The strip of cloth that holds the pages, above the page itself.
-void paintBinding(Canvas canvas, Size leaf) {
-  final strip = RRect.fromLTRBAndCorners(
-    -3,
-    -bindingHeight,
-    leaf.width + 3,
-    1,
-    topLeft: const Radius.circular(7),
-    topRight: const Radius.circular(7),
-    bottomLeft: const Radius.circular(2),
-    bottomRight: const Radius.circular(2),
-  );
-  canvas
-    ..drawRRect(
-      strip.shift(const Offset(0, 2.5)),
-      Paint()
-        ..color = const Color(0x401D2A24)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
-    )
-    ..drawRRect(strip, Paint()..color = const Color(0xFF2F5D4A));
-  final weave = Paint()
-    ..color = const Color(0x12FFFFFF)
-    ..strokeWidth = .7;
-  for (var y = -bindingHeight + 2; y < 0; y += 2.4) {
-    canvas.drawLine(Offset(-3, y), Offset(leaf.width + 3, y), weave);
-  }
-  final stitch = Paint()
-    ..color = const Color(0x80DCE7D5)
-    ..strokeWidth = 1
-    ..strokeCap = StrokeCap.round;
-  for (var x = 6.0; x < leaf.width - 4; x += 8) {
-    canvas.drawLine(Offset(x, -4.5), Offset(x + 4, -4.5), stitch);
-  }
-  for (final x in [leaf.width * .32, leaf.width * .68]) {
-    final center = Offset(x, -14.5);
-    canvas
-      ..drawCircle(
-        center + const Offset(0, .8),
-        4.6,
-        Paint()..color = const Color(0x55000000),
-      )
-      ..drawCircle(center, 4.4, Paint()..color = const Color(0xFFD9B36A))
-      ..drawCircle(center, 1.9, Paint()..color = const Color(0xFF1F4034));
+      );
+    if (kit.leafEdge case final edge?) {
+      canvas.drawRRect(
+        shape.deflate(.6),
+        Paint()
+          ..color = edge
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
+    }
+    canvas.restore();
   }
 }

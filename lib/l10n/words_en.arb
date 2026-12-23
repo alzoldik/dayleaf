@@ -90,7 +90,7 @@
   "deleteEveryWeek": "This removes it from every week.",
   "deleteOnce": "It goes from this day for good.",
   "helloTitle": "A page for every day",
-  "helloBody": "A paper calendar to tear, draw on and decorate.",
+  "helloBody": "A paper calendar to tear and decorate.\nWhich one is yours?",
   "start": "Start",
   "skip": "Skip",
   "tearTitle": "Yesterday is done",
@@ -125,7 +125,7 @@
       }
     }
   },
-  "colorName": "{name, select, rice{Rice} petal{Petal} mist{Mist} moss{Moss} butter{Butter} lilac{Lilac} night{Night} other{}}",
+  "colorName": "{name, select, rice{Rice} petal{Petal} mist{Mist} moss{Moss} butter{Butter} lilac{Lilac} night{Night} violet{Violet} blood{Blood} midnight{Midnight} graveyard{Graveyard} amber{Amber} ash{Ash} parchment{Parchment} chalk{Chalk} rust{Rust} blueprint{Blueprint} army{Army} kraft{Kraft} steel{Steel} carbon{Carbon} newsprint{Newsprint} rosewater{Rosewater} seaside{Seaside} pistachio{Pistachio} saffron{Saffron} mulberry{Mulberry} indigo{Indigo} other{}}",
   "@colorName": {
     "placeholders": {
       "name": {
@@ -141,7 +141,7 @@
       }
     }
   },
-  "paperName": "{name, select, plain{Plain} ruled{Ruled} dotted{Dotted} squared{Squared} other{}}",
+  "paperName": "{name, select, plain{Plain} ruled{Ruled} dotted{Dotted} squared{Squared} frame{Frame} webs{Webs} starlight{Starlight} damask{Damask} graph{Graph} logbook{Logbook} pegboard{Pegboard} isometric{Isometric} almanac{Almanac} ledger{Ledger} patchwork{Patchwork} copybook{Copybook} other{}}",
   "@paperName": {
     "placeholders": {
       "name": {
@@ -151,6 +151,15 @@
   },
   "partName": "{name, select, number{Date} weekday{Weekday} month{Month} year{Year} weather{Weather} sunrise{Sunrise} sunset{Sunset} art{Drawing} other{}}",
   "@partName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "calendar": "Calendar",
+  "calendarName": "{name, select, garden{Garden} dracula{Dracula} workshop{Workshop} oldtime{Old Times} other{}}",
+  "@calendarName": {
     "placeholders": {
       "name": {
         "type": "String"
@@ -212,7 +221,7 @@
   },
   "makeSticker": "Make a sticker",
   "yourSticker": "Your sticker",
-  "stickerName": "{name, select, leaf{Leaf sticker} sun{Sun sticker} coffee{Coffee sticker} heart{Heart sticker} strawberry{Strawberry sticker} plane{Plane sticker} cake{Cake sticker} flower{Flower sticker} camera{Camera sticker} cloud{Cloud sticker} gift{Gift sticker} star{Star sticker} other{}}",
+  "stickerName": "{name, select, leaf{Leaf sticker} sun{Sun sticker} coffee{Coffee sticker} heart{Heart sticker} strawberry{Strawberry sticker} plane{Plane sticker} cake{Cake sticker} flower{Flower sticker} camera{Camera sticker} cloud{Cloud sticker} gift{Gift sticker} star{Star sticker} bat{Bat sticker} fangs{Fangs sticker} skull{Skull sticker} pumpkin{Pumpkin sticker} rose{Rose sticker} raven{Raven sticker} potion{Potion sticker} coffin{Coffin sticker} candle{Candle sticker} ghost{Ghost sticker} spider{Spider sticker} goblet{Goblet sticker} motorbike{Motorbike sticker} gamepad{Gamepad sticker} dumbbell{Dumbbell sticker} football{Football sticker} flame{Flame sticker} helmet{Helmet sticker} trophy{Trophy sticker} gear{Gear sticker} headphones{Headphones sticker} glove{Boxing glove sticker} compass{Compass sticker} bolt{Lightning sticker} radio{Radio sticker} tea{Tea sticker} tram{Tram sticker} tarboosh{Tarboosh sticker} cassette{Cassette sticker} oud{Oud sticker} gramophone{Gramophone sticker} telephone{Telephone sticker} kanaka{Coffee pot sticker} lantern{Lantern sticker} felucca{Felucca sticker} television{Television sticker} other{}}",
   "@stickerName": {
     "placeholders": {
       "name": {
@@ -223,7 +232,7 @@
   "tapeHint": "Tap a tape to add it, or drag across the page",
   "makeTape": "Make a tape",
   "yourTape": "Your tape",
-  "tapeName": "{name, select, gingham{Gingham tape} confetti{Confetti tape} fern{Fern tape} waves{Waves tape} citrus{Citrus tape} stripes{Stripes tape} dots{Dots tape} kraft{Kraft tape} other{}}",
+  "tapeName": "{name, select, gingham{Gingham tape} confetti{Confetti tape} fern{Fern tape} waves{Waves tape} citrus{Citrus tape} stripes{Stripes tape} dots{Dots tape} kraft{Kraft tape} velvet{Velvet tape} web{Web tape} bats{Bats tape} chains{Chains tape} drips{Drips tape} bones{Bones tape} moons{Moons tape} thorns{Thorns tape} hazard{Hazard tape} camo{Camo tape} carbon{Carbon tape} ruler{Ruler tape} plate{Metal tape} denim{Denim tape} strap{Strap tape} race{Race tape} tentmaker{Tentmaker tape} news{News tape} ticket{Tickets tape} film{Film tape} tiles{Tiles tape} kilim{Kilim tape} airmail{Airmail tape} lattice{Lattice tape} other{}}",
   "@tapeName": {
     "placeholders": {
       "name": {
@@ -321,7 +330,7 @@
   "reminderFailed": "The phone did not take the reminder. Your plan is saved.",
   "reminderPast": "This time has passed, so no reminder will come.",
   "reminderNextWeek": "This time has passed today. The first reminder comes next week.",
-  "lettersName": "{name, select, brush{Brush} serif{Serif} round{Round} poster{Poster} other{}}",
+  "lettersName": "{name, select, brush{Brush} serif{Serif} round{Round} poster{Poster} gothic{Gothic} heavy{Heavy} press{Letterpress} other{}}",
   "@lettersName": {
     "placeholders": {
       "name": {

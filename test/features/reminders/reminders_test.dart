@@ -2,7 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:dayleaf/features/planner/data/day_event.dart';
 import 'package:dayleaf/features/planner/data/journal.dart';
+import 'package:dayleaf/features/planner/logic/journal_model.dart';
+import 'package:dayleaf/features/reminders/logic/reminder_keeper.dart';
 import 'package:dayleaf/features/reminders/logic/reminder_plan.dart';
+import 'package:dayleaf/looks/look.dart';
 import 'package:dayleaf/shared/language.dart';
 
 import '../../support/app.dart';
@@ -231,6 +234,28 @@ void main() {
       reminders: desk,
     );
     expect(desk.planned.single.body, contains('هيا بنا'));
+  });
+
+  test('a notification looks like the calendar it comes from', () async {
+    final desk = FakeReminderDesk();
+    final model = JournalModel(
+      MemoryStore(Journal(events: [_event('gym')])),
+      FakePhotoDesk(),
+    );
+    await model.load(testToday);
+    final keeper = ReminderKeeper(
+      model,
+      desk,
+      () => testToday,
+      pictureOf: (look, tint) async => '${look.name} ${tint.name}',
+    );
+    addTearDown(keeper.dispose);
+    await keeper.start();
+    await pumpEventQueue();
+    expect(desk.planned.single.picture, 'garden leaf');
+    await model.setStyle(model.style.inLook(Look.dracula));
+    await pumpEventQueue();
+    expect(desk.planned.single.picture, 'dracula leaf');
   });
 
   testWidgets('samples never ring', (tester) async {

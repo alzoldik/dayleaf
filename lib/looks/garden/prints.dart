@@ -3,6 +3,31 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:dayleaf/features/planner/data/day_event.dart';
+import 'package:dayleaf/looks/garden/tasks.dart';
+
+/// The colour of a tint with its print, as on the tapes to choose from.
+void paintTintPrint(
+  Canvas canvas,
+  Rect area,
+  EventTint tint, {
+  required double scale,
+  required bool quiet,
+}) {
+  final colors = gardenTask(tint);
+  final (:path, :pen) = tintPrint(tint, area, scale: scale);
+  canvas
+    ..drawRect(
+      area,
+      Paint()
+        ..color = quiet
+            ? colors.paper
+            : Color.lerp(colors.paper, colors.ink, .1)!,
+    )
+    ..drawPath(
+      path,
+      printPaint(pen)..color = colors.ink.withValues(alpha: quiet ? .28 : .5),
+    );
+}
 
 /// The print of each task tape over [area], as one path to fill, or to draw with
 /// a [pen]. The same prints are on the tapes to choose from and on the tasks.

@@ -5,7 +5,6 @@ import 'package:dayleaf/app/app_theme.dart';
 import 'package:dayleaf/features/leaf/presentation/paper_note.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
 import 'package:dayleaf/shared/language.dart';
-import 'package:dayleaf/shared/lettering.dart';
 
 /// Lets the user choose the language of the app. Each one is written in its own
 /// letters, so it can be found from a language one cannot read.
@@ -34,7 +33,9 @@ class _LanguageRow extends StatelessWidget {
         button: true,
         selected: isOn,
         child: Material(
-          color: isOn ? const Color(0xFFD5E5CC) : const Color(0x0D1D2A24),
+          color: isOn
+              ? context.colors.chosen
+              : context.colors.ink.withAlpha(0x0D),
           borderRadius: BorderRadius.circular(14),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -50,11 +51,11 @@ class _LanguageRow extends StatelessWidget {
                   Expanded(
                     child: Text(
                       language.ownName,
-                      style: Lettering.hand.style(
+                      style: context.letters.hand.style(
                         language,
                         25,
                         height: 1.2,
-                        color: AppColors.ink,
+                        color: context.colors.ink,
                       ),
                     ),
                   ),

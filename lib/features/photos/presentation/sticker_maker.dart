@@ -10,6 +10,7 @@ import 'package:dayleaf/features/photos/data/photo_art.dart';
 import 'package:dayleaf/features/photos/data/photo_desk.dart';
 import 'package:dayleaf/features/photos/logic/keep_art.dart';
 import 'package:dayleaf/features/photos/logic/sticker_press.dart';
+import 'package:dayleaf/looks/desk.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
 import 'package:dayleaf/shared/language.dart';
 import 'package:dayleaf/shared/round_button.dart';
@@ -77,49 +78,51 @@ class _StickerMakerState extends State<StickerMaker> {
   Widget build(BuildContext context) {
     final stickers = _stickers;
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-              child: SizedBox(
-                height: 48,
-                child: NavigationToolbar(
-                  leading: ButtonPill(
-                    children: [
-                      RoundButton(
-                        icon: CuteIcon.back,
-                        label: context.words.back,
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ],
-                  ),
-                  middle: Text(
-                    context.words.yourSticker,
-                    style: context.title(22),
+      body: Desk(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+                child: SizedBox(
+                  height: 48,
+                  child: NavigationToolbar(
+                    leading: ButtonPill(
+                      children: [
+                        RoundButton(
+                          icon: CuteIcon.back,
+                          label: context.words.back,
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
+                    middle: Text(
+                      context.words.yourSticker,
+                      style: context.title(22),
+                    ),
                   ),
                 ),
               ),
-            ),
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 320),
-                child: stickers == null
-                    ? const SizedBox.expand()
-                    : _choosing(stickers),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: FilledButton(
-                  onPressed: stickers == null || _saving ? null : _create,
-                  child: Text(context.words.createSticker),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 320),
+                  child: stickers == null
+                      ? const SizedBox.expand()
+                      : _choosing(stickers),
                 ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: FilledButton(
+                    onPressed: stickers == null || _saving ? null : _create,
+                    child: Text(context.words.createSticker),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -172,7 +175,7 @@ class _StickerMakerState extends State<StickerMaker> {
               height: 7,
               margin: const EdgeInsets.all(3),
               decoration: ShapeDecoration(
-                color: i == _finish ? AppColors.ink : const Color(0xFFC6CFC1),
+                color: i == _finish ? context.colors.ink : context.colors.faint,
                 shape: const StadiumBorder(),
               ),
             ),

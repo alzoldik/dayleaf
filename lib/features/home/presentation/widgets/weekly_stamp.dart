@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 
 import 'package:dayleaf/app/app_theme.dart';
 import 'package:dayleaf/features/leaf/leaf_text.dart';
+import 'package:dayleaf/looks/look_kit.dart';
 import 'package:dayleaf/shared/language.dart';
-import 'package:dayleaf/shared/lettering.dart';
 
 /// Stamps “Every week” on the note, or takes it off.
 class WeeklyStamp extends StatefulWidget {
@@ -58,6 +58,7 @@ class _WeeklyStampState extends State<WeeklyStamp>
           widget.isOn,
           context.words.everyWeek,
           context.language,
+          context.kit,
         ),
       ),
     ),
@@ -65,16 +66,18 @@ class _WeeklyStampState extends State<WeeklyStamp>
 }
 
 class _StampPainter extends CustomPainter {
-  _StampPainter(this.press, this.isOn, this.words, this.language)
+  _StampPainter(this.press, this.isOn, this.words, this.language, this.kit)
     : super(repaint: press);
 
   final Animation<double> press;
   final bool isOn;
   final String words;
   final Language language;
+  final LookKit kit;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final note = kit.note;
     final frame = RRect.fromRectAndRadius(
       Rect.fromCenter(center: Offset.zero, width: 98, height: 38),
       const Radius.circular(8),
@@ -92,12 +95,12 @@ class _StampPainter extends CustomPainter {
       canvas.drawPath(
         dashes,
         Paint()
-          ..color = const Color(0xFF9DA99F)
+          ..color = note.stampPlace
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.6
           ..strokeCap = StrokeCap.round,
       );
-      _words(canvas, AppColors.soft);
+      _words(canvas, note.colors.soft);
     }
     if (!isOn) return;
 
@@ -110,20 +113,20 @@ class _StampPainter extends CustomPainter {
       ..rotate(-.09)
       ..scale(1.9 - .9 * down);
     final ink = Paint()
-      ..color = AppColors.accent
+      ..color = note.colors.accent
       ..style = PaintingStyle.stroke;
     canvas
-      ..drawRRect(frame, Paint()..color = const Color(0xFFFBEDE4))
+      ..drawRRect(frame, Paint()..color = note.stampPaper)
       ..drawRRect(frame, ink..strokeWidth = 2.6)
       ..drawRRect(frame.deflate(4), ink..strokeWidth = 1);
-    _words(canvas, AppColors.accent);
+    _words(canvas, note.colors.accent);
     // Rubber never prints everywhere.
     final random = Random(6);
     for (var i = 0; i < 60; i++) {
       canvas.drawCircle(
         Offset(random.nextDouble() * 100 - 50, random.nextDouble() * 40 - 20),
         .4 + random.nextDouble() * .7,
-        Paint()..color = const Color(0xFFFCF9F0),
+        Paint()..color = note.paper,
       );
     }
     canvas.restore();
@@ -132,7 +135,7 @@ class _StampPainter extends CustomPainter {
   void _words(Canvas canvas, Color color) {
     final text = leafText(
       words,
-      Lettering.plain.style(
+      kit.letters.plain.style(
         language,
         14,
         height: 1.1,
@@ -146,5 +149,5 @@ class _StampPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_StampPainter old) =>
-      old.isOn != isOn || old.words != words;
+      old.isOn != isOn || old.words != words || old.kit != kit;
 }

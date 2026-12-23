@@ -7,9 +7,9 @@ import 'package:dayleaf/features/home/presentation/widgets/sticker_text.dart';
 import 'package:dayleaf/features/planner/data/day_event.dart';
 import 'package:dayleaf/features/planner/data/ready_task.dart';
 import 'package:dayleaf/features/planner/logic/event_words.dart';
+import 'package:dayleaf/looks/look_kit.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
 import 'package:dayleaf/shared/language.dart';
-import 'package:dayleaf/shared/lettering.dart';
 
 /// Tasks to start from, in a few groups. What the user plans most often comes
 /// first, when there is something yet.
@@ -84,6 +84,7 @@ class _ReadyListState extends State<ReadyList> {
 
   Widget _tab(TaskGroup? group) {
     final isOn = group == _group;
+    final choice = context.kit.note.choice;
     return Semantics(
       button: true,
       selected: isOn,
@@ -98,7 +99,7 @@ class _ReadyListState extends State<ReadyList> {
           height: 58,
           margin: const EdgeInsets.symmetric(horizontal: 2),
           decoration: BoxDecoration(
-            color: isOn ? const Color(0xFFEDE7D4) : const Color(0x00EDE7D4),
+            color: isOn ? choice : choice.withAlpha(0),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
@@ -113,7 +114,7 @@ class _ReadyListState extends State<ReadyList> {
                     11.5,
                     height: 1.2,
                     weight: 700,
-                    color: isOn ? AppColors.ink : AppColors.soft,
+                    color: isOn ? context.colors.ink : context.colors.soft,
                   ),
                 ),
               ),
@@ -127,6 +128,8 @@ class _ReadyListState extends State<ReadyList> {
   Widget _tape(String name, EventTint tint, VoidCallback onTap) {
     final written = Language.ofText(name) ?? context.language;
     final isPicked = name == widget.picked;
+    final kit = context.kit;
+    final TaskColors(:text) = kit.task(tint);
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 9),
       child: Semantics(
@@ -142,20 +145,24 @@ class _ReadyListState extends State<ReadyList> {
             child: Transform.rotate(
               angle: isPicked ? -.03 : 0,
               child: CustomPaint(
-                painter: EventTape(tint, fromRight: context.language.isArabic),
+                painter: EventTape(
+                  kit,
+                  tint,
+                  fromRight: context.language.isArabic,
+                ),
                 child: Container(
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: StickerText(
                     name,
-                    style: Lettering.hand.style(
+                    style: context.letters.hand.style(
                       written,
                       17,
                       height: 1.2,
-                      color: AppColors.ink,
+                      color: text,
                     ),
                     direction: written.direction,
-                    pen: AppColors.ink,
+                    pen: text,
                   ),
                 ),
               ),

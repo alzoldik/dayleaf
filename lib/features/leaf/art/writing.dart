@@ -27,16 +27,23 @@ Paint _edgePaint(int color, double width) => _edges[(color, width)] ??= Paint()
 TextPainter _lettersOf(TextPiece piece, {int? edge, double width = 0}) {
   final language = Language.ofText(piece.text) ?? Language.english;
   final (hand, size, weight) = switch (piece.letters) {
-    TextLetters.brush => (Lettering.hand, 32.0, null),
-    TextLetters.serif => (Lettering.title, 34.0, null),
-    TextLetters.round => (Lettering.plain, 29.0, 900),
+    TextLetters.brush => (Lettering.brush, 32.0, null),
+    TextLetters.serif => (Lettering.serif, 34.0, null),
+    TextLetters.round => (Lettering.round, 29.0, 900),
     TextLetters.poster => (Lettering.poster, 33.0, null),
+    TextLetters.gothic => (Lettering.gothic, 32.0, null),
+    TextLetters.heavy => (Lettering.heavy, 31.0, null),
+    TextLetters.press => (Lettering.press, 32.0, null),
   };
   final style = hand.style(
     language,
     size,
-    // Its tall letters would be cut off otherwise.
-    height: piece.letters == TextLetters.poster ? 1.2 : 1,
+    // Tall letters would be cut off otherwise.
+    height: switch (piece.letters) {
+      TextLetters.poster => 1.2,
+      TextLetters.gothic || TextLetters.press => 1.15,
+      _ => 1,
+    },
     color: edge == null ? Color(piece.color) : null,
     italic: piece.letters == TextLetters.serif,
     weight: weight,
@@ -64,13 +71,32 @@ Size writingSize(TextPiece piece) {
   };
 }
 
+/// A thin edge for a colour that nobody would see on [paper], as a page may have
+/// moved to another calendar since. Null when it stands out by itself.
+Color? edgeOn(Color? paper, int color) {
+  if (paper == null) return null;
+  final own = Color(color).computeLuminance();
+  final below = paper.computeLuminance();
+  final isDark = below < .18;
+  final contrast = (max(own, below) + .05) / (min(own, below) + .05);
+  if (contrast > (isDark ? 2.2 : 1.3)) return null;
+  return isDark ? const Color(0xE6F7F1E3) : const Color(0xD92A2622);
+}
+
 /// Draws the words around the middle.
-void paintWriting(Canvas canvas, TextPiece piece, {double lift = 0}) {
+void paintWriting(
+  Canvas canvas,
+  TextPiece piece, {
+  double lift = 0,
+  Color? on,
+}) {
   final text = _lettersOf(piece);
   final at = Offset(-text.width / 2, -text.height / 2);
   switch (piece.look) {
     case TextLook.plain:
-      break;
+      if (edgeOn(on, piece.color) case final edge?) {
+        _lettersOf(piece, edge: edge.toARGB32(), width: 1.7).paint(canvas, at);
+      }
     case TextLook.outline:
       _lettersOf(
         piece,

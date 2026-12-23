@@ -25,6 +25,7 @@ import 'package:dayleaf/features/planner/data/leaf_style.dart';
 import 'package:dayleaf/features/planner/logic/journal_model.dart';
 import 'package:dayleaf/features/reminders/logic/reminder_keeper.dart';
 import 'package:dayleaf/features/reminders/logic/reminder_plan.dart';
+import 'package:dayleaf/looks/desk.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
 import 'package:dayleaf/shared/date_words.dart';
 import 'package:dayleaf/shared/dates.dart';
@@ -374,12 +375,14 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext context) => Scaffold(
     resizeToAvoidBottomInset: false,
-    body: _stage == _Stage.loading
-        ? const SizedBox.expand()
-        : ListenableBuilder(
-            listenable: _model,
-            builder: (context, _) => LayoutBuilder(builder: _build),
-          ),
+    body: Desk(
+      child: _stage == _Stage.loading
+          ? const SizedBox.expand()
+          : ListenableBuilder(
+              listenable: _model,
+              builder: (context, _) => LayoutBuilder(builder: _build),
+            ),
+    ),
   );
 
   Widget _build(BuildContext context, BoxConstraints constraints) {
@@ -469,18 +472,7 @@ class _HomeScreenState extends State<HomeScreen>
             left: 0,
             right: 0,
             height: top + 6,
-            child: const IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [.6, 1],
-                    colors: [AppColors.desk, Color(0x00E9EDE5)],
-                  ),
-                ),
-              ),
-            ),
+            child: IgnorePointer(child: DeskFade(size: constraints.biggest)),
           ),
         if (hasList) header,
         Positioned(
@@ -598,7 +590,7 @@ class _HomeScreenState extends State<HomeScreen>
                     style: context.plain(
                       12,
                       height: 1.2,
-                      color: AppColors.accent,
+                      color: context.colors.accent,
                       weight: 700,
                     ),
                   ),

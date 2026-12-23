@@ -166,6 +166,10 @@ Future<void> loadFonts() async {
     'Baloo Bhaijaan 2': ['BalooBhaijaan2'],
     'Marhey': ['Marhey'],
     'Lalezar': ['Lalezar-Regular'],
+    'Blaka': ['Blaka'],
+    'Changa': ['Changa'],
+    'Rakkas': ['Rakkas'],
+    'Rakkas Digits': ['RakkasDigits'],
   };
   for (final MapEntry(key: family, value: files) in fonts.entries) {
     final loader = FontLoader(family);

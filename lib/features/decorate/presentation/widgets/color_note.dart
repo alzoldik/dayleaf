@@ -81,7 +81,7 @@ class _PickerState extends State<_Picker> {
               decoration: BoxDecoration(
                 color: _color.toColor(),
                 shape: BoxShape.circle,
-                border: Border.all(color: AppColors.card, width: 2),
+                border: Border.all(color: context.colors.onAction, width: 2),
               ),
             ),
             const SizedBox(width: 10),

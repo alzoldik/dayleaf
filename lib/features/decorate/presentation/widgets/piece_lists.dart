@@ -7,7 +7,6 @@ import 'package:dayleaf/features/decorate/logic/leaf_editor.dart';
 import 'package:dayleaf/features/decorate/presentation/widgets/tool_panel.dart';
 import 'package:dayleaf/features/leaf/art/photo_pieces.dart';
 import 'package:dayleaf/features/leaf/art/stickers.dart';
-import 'package:dayleaf/features/leaf/art/washi.dart';
 import 'package:dayleaf/features/leaf/presentation/paper_note.dart';
 import 'package:dayleaf/features/photos/data/photo_art.dart';
 import 'package:dayleaf/features/photos/presentation/make_art.dart';
@@ -67,7 +66,7 @@ class StickerList extends StatelessWidget {
           width: 108,
           paint: (canvas) => paintStickerNamed(canvas, art.name),
         ),
-      for (final sticker in Sticker.values)
+      for (final sticker in context.kit.stickers)
         _Swatch(
           name: sticker.name,
           label: context.words.stickerName(sticker.name),
@@ -122,7 +121,7 @@ class TapeList extends StatelessWidget {
                 context.words.yourTape,
                 onHold: () => _askToRemove(context, model, art),
               ),
-            for (final washi in Washi.values)
+            for (final washi in context.kit.tapes)
               _tape(washi.name, context.words.tapeName(washi.name)),
           ],
         ),
@@ -192,7 +191,7 @@ class _Swatch extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? AppColors.ink : const Color(0x001D2A24),
+            color: context.colors.ink.withAlpha(selected ? 0xFF : 0),
             width: 2,
           ),
         ),
@@ -238,7 +237,7 @@ class _MakeTile extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.all(5),
       child: CustomPaint(
-        painter: const _DashPainter(),
+        painter: _DashPainter(context.colors.soft),
         child: Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -253,7 +252,9 @@ class _MakeTile extends StatelessWidget {
 }
 
 class _DashPainter extends CustomPainter {
-  const _DashPainter();
+  const _DashPainter(this.color);
+
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -265,7 +266,7 @@ class _DashPainter extends CustomPainter {
         ).deflate(1),
       );
     final pen = Paint()
-      ..color = AppColors.soft
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.8
       ..strokeCap = StrokeCap.round;
@@ -278,5 +279,5 @@ class _DashPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashPainter old) => false;
+  bool shouldRepaint(_DashPainter old) => old.color != color;
 }

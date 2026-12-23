@@ -27,14 +27,14 @@ class ViewSwitch extends StatelessWidget {
     width: 252,
     height: height,
     padding: const EdgeInsets.all(5),
-    decoration: const ShapeDecoration(
-      color: AppColors.card,
-      shape: StadiumBorder(),
+    decoration: ShapeDecoration(
+      color: context.colors.card,
+      shape: context.kit.shape(1.5),
       shadows: [
         BoxShadow(
-          color: Color(0x291D2A24),
+          color: context.colors.shadow.withAlpha(0x29),
           blurRadius: 24,
-          offset: Offset(0, 8),
+          offset: const Offset(0, 8),
         ),
       ],
     ),
@@ -44,13 +44,13 @@ class ViewSwitch extends StatelessWidget {
           duration: const Duration(milliseconds: 320),
           curve: Curves.easeOutBack,
           alignment: AlignmentDirectional(view.index - 1, 0),
-          child: const FractionallySizedBox(
+          child: FractionallySizedBox(
             widthFactor: 1 / 3,
             heightFactor: 1,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: AppColors.desk,
-                shape: StadiumBorder(),
+                color: context.colors.picked,
+                shape: context.kit.pickedShape(1.5),
               ),
             ),
           ),
@@ -72,7 +72,14 @@ class ViewSwitch extends StatelessWidget {
                         const SizedBox(height: 1),
                         Text(
                           context.words.viewName(item.name),
-                          style: context.plain(11.5, height: 1.2, weight: 700),
+                          style: context.plain(
+                            11.5,
+                            height: 1.2,
+                            weight: 700,
+                            color: item == view
+                                ? context.colors.onPicked
+                                : context.colors.ink,
+                          ),
                         ),
                       ],
                     ),

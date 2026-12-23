@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 import 'package:dayleaf/features/decorate/logic/grip.dart';
 import 'package:dayleaf/features/leaf/leaf_painter.dart';
 import 'package:dayleaf/features/planner/data/leaf_piece.dart';
+import 'package:dayleaf/features/planner/data/leaf_style.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
 import 'package:dayleaf/shared/history.dart';
 
@@ -23,10 +24,19 @@ enum _Touch { none, move, grip, tape, stroke, erase, ignored }
 /// The pieces of one page while they are being changed. Each touch, from the
 /// first finger down to the last one up, is one step to undo.
 class LeafEditor extends ChangeNotifier {
-  LeafEditor(List<LeafPiece> pieces)
+  /// Starts with the tape, the pen and the letters of the calendar.
+  LeafEditor(List<LeafPiece> pieces, {LeafStyle style = const LeafStyle()})
     : _history = History(pieces),
       _pieces = pieces,
-      _start = pieces;
+      _start = pieces,
+      washi = style.kit.tapes.first.name,
+      inkColor = style.kit.penColor,
+      lettering = TextPiece(
+        text: '',
+        place: const Placement(Offset.zero),
+        letters: style.kit.hands.first,
+        color: style.kit.penColor,
+      );
 
   static const gripReach = 20.0;
 
@@ -49,8 +59,8 @@ class LeafEditor extends ChangeNotifier {
     notifyListeners();
   }
 
-  String washi = 'gingham';
-  int inkColor = 0xFFD9482B;
+  String washi;
+  int inkColor;
   double inkWidth = 5;
   bool erasing = false;
 
@@ -100,10 +110,7 @@ class LeafEditor extends ChangeNotifier {
   }
 
   /// How the next words will look.
-  TextPiece lettering = const TextPiece(
-    text: '',
-    place: Placement(Offset.zero),
-  );
+  TextPiece lettering;
 
   /// Words that are on the page but not yet a step to undo.
   bool get _isWriting => !isHolding && !identical(_pieces, _history.value);

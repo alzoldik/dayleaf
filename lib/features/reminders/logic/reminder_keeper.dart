@@ -8,6 +8,7 @@ import 'package:dayleaf/features/planner/logic/journal_model.dart';
 import 'package:dayleaf/features/reminders/data/reminder_desk.dart';
 import 'package:dayleaf/features/reminders/logic/reminder_plan.dart';
 import 'package:dayleaf/l10n/words.dart';
+import 'package:dayleaf/looks/look.dart';
 import 'package:dayleaf/shared/dates.dart';
 
 /// Why no reminder comes: the user does not allow them, or the phone did not
@@ -23,8 +24,8 @@ class ReminderKeeper {
   final ReminderDesk _desk;
   final DateTime Function() _now;
 
-  /// Makes the picture of a notification, for the tape of its task.
-  final Future<String?> Function(EventTint tint)? pictureOf;
+  /// Makes the picture of a notification, for the strip of its task.
+  final Future<String?> Function(Look look, EventTint tint)? pictureOf;
 
   /// The day of a notification that was tapped.
   final opened = ValueNotifier<DateTime?>(null);
@@ -73,11 +74,11 @@ class ReminderKeeper {
   void _planIfChanged() {
     // Nothing is planned from samples that were not kept.
     if (_model.isNew) return;
-    final now = (_model.events, _model.language);
+    final now = (_model.events, _model.language, _model.style.look);
     if (now == _planned) return;
     final before = _planned;
     _planned = now;
-    final done = before is (List<DayEvent>, Object)
+    final done = before is (List<DayEvent>, Object, Object)
         ? _doneSince(before.$1)
         : const <TaskKey>[];
     // One after the other, so an older plan cannot finish last.
@@ -113,7 +114,7 @@ class ReminderKeeper {
               words.remindBody(RemindTime.of(event.remind)?.name ?? 'now'),
               if (event.place.isNotEmpty) event.place,
             ].join('\n'),
-            picture: await pictureOf?.call(event.tint),
+            picture: await pictureOf?.call(_model.style.look, event.tint),
           ),
       ],
       (done: words.remindDone, later: words.remindLater),

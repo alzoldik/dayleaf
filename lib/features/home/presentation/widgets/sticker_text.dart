@@ -2,8 +2,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
-/// One line with a white edge around its letters, as if cut out and stuck on.
-/// A pen can cross it out.
+import 'package:dayleaf/app/app_theme.dart';
+
+/// One line in the hand of the calendar. Some cut the words out and stick them
+/// on, with an edge around the letters. A pen can cross it out.
 class StickerText extends StatelessWidget {
   const StickerText(
     this.text, {
@@ -28,12 +30,16 @@ class StickerText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _EdgePainter(
-      text,
-      style,
-      direction,
-      MediaQuery.textScalerOf(context),
-    ),
+    painter: switch (context.kit.wordEdge) {
+      final edge? => _EdgePainter(
+        text,
+        style,
+        direction,
+        MediaQuery.textScalerOf(context),
+        edge,
+      ),
+      null => null,
+    },
     foregroundPainter: crossed > 0
         ? _PenPainter(crossed, pen, fromRight)
         : null,
@@ -48,12 +54,19 @@ class StickerText extends StatelessWidget {
 }
 
 class _EdgePainter extends CustomPainter {
-  const _EdgePainter(this.text, this.style, this.direction, this.scaler);
+  const _EdgePainter(
+    this.text,
+    this.style,
+    this.direction,
+    this.scaler,
+    this.color,
+  );
 
   final String text;
   final TextStyle style;
   final TextDirection direction;
   final TextScaler scaler;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -92,7 +105,7 @@ class _EdgePainter extends CustomPainter {
     }
 
     edge(const Color(0x33203028), const Offset(0, 1.3), 1);
-    edge(const Color(0xFFFFFFFF), Offset.zero);
+    edge(color, Offset.zero);
   }
 
   @override
@@ -100,7 +113,8 @@ class _EdgePainter extends CustomPainter {
       old.text != text ||
       old.style != style ||
       old.direction != direction ||
-      old.scaler != scaler;
+      old.scaler != scaler ||
+      old.color != color;
 }
 
 class _PenPainter extends CustomPainter {

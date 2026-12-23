@@ -160,7 +160,7 @@ class _MonthViewState extends State<MonthView> {
             child: Text(
               language.weekLetters[i],
               textAlign: TextAlign.center,
-              style: context.plain(11, color: AppColors.soft, weight: 600),
+              style: context.plain(11, color: context.colors.soft, weight: 600),
             ),
           ),
         for (var i = 0; i < daysInMonth(month.year, month.month); i++)

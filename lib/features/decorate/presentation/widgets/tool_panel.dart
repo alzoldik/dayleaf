@@ -67,9 +67,9 @@ class _Tabs extends StatelessWidget {
     constraints: const BoxConstraints(maxWidth: 340),
     height: 60,
     padding: const EdgeInsets.all(4),
-    decoration: const ShapeDecoration(
-      color: AppColors.card,
-      shape: StadiumBorder(),
+    decoration: ShapeDecoration(
+      color: context.colors.card,
+      shape: context.kit.shape(1.4),
     ),
     child: Row(
       children: [
@@ -85,8 +85,10 @@ class _Tabs extends StatelessWidget {
                   duration: const Duration(milliseconds: 180),
                   alignment: Alignment.center,
                   decoration: ShapeDecoration(
-                    color: item == tool ? AppColors.desk : AppColors.card,
-                    shape: const StadiumBorder(),
+                    color: item == tool
+                        ? context.colors.picked
+                        : context.colors.card,
+                    shape: context.kit.pickedShape(1.4),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -97,7 +99,9 @@ class _Tabs extends StatelessWidget {
                         style: context.plain(
                           11.5,
                           height: 1.25,
-                          color: item == tool ? AppColors.ink : AppColors.soft,
+                          color: item == tool
+                              ? context.colors.onPicked
+                              : context.colors.soft,
                           weight: 700,
                         ),
                       ),
@@ -149,15 +153,15 @@ class _Brushes extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: !editor.erasing && editor.inkWidth == width
-                        ? AppColors.card
+                        ? context.colors.card
                         : null,
                     shape: BoxShape.circle,
                   ),
                   child: Container(
                     width: width * 1.8,
                     height: width * 1.8,
-                    decoration: const BoxDecoration(
-                      color: AppColors.ink,
+                    decoration: BoxDecoration(
+                      color: context.colors.ink,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -169,10 +173,10 @@ class _Brushes extends StatelessWidget {
             label: Text(context.words.eraser),
             selected: editor.erasing,
             onSelected: (value) => editor.setBrush(erase: value),
-            backgroundColor: AppColors.card,
-            selectedColor: const Color(0xFFD5E5CC),
+            backgroundColor: context.colors.card,
+            selectedColor: context.colors.chosen,
             side: BorderSide.none,
-            shape: const StadiumBorder(),
+            shape: context.kit.pickedShape(),
           ),
         ],
       ),
@@ -189,6 +193,6 @@ class PanelHint extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     textAlign: TextAlign.center,
-    style: context.plain(13, color: AppColors.soft, weight: 500),
+    style: context.plain(13, color: context.colors.soft, weight: 500),
   );
 }

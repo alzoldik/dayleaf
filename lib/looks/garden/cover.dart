@@ -3,19 +3,20 @@ import 'package:flutter/painting.dart';
 import 'package:dayleaf/features/leaf/leaf_painter.dart';
 import 'package:dayleaf/features/leaf/leaf_text.dart';
 import 'package:dayleaf/features/planner/data/leaf_style.dart';
+import 'package:dayleaf/looks/garden/paper.dart';
 import 'package:dayleaf/shared/language.dart';
 import 'package:dayleaf/shared/lettering.dart';
 
-/// Where the leaf sits on the cover, before it wakes up and flies off.
-const coverLeaf = Offset(170, 118);
-const coverLeafSize = 164.0;
-
-/// The first sheet of the pad.
-void paintCover(Canvas canvas) {
+void paintGardenCover(Canvas canvas) {
   canvas
     ..save()
     ..clipPath(leafOutline);
-  paintPaper(canvas, LeafColor.rice, LeafPaper.plain);
+  paintSoftPaper(
+    canvas,
+    gardenSheet(LeafColor.rice),
+    LeafPaper.plain,
+    small: false,
+  );
   final frame = RRect.fromLTRBR(13, 15, 327, 303, const Radius.circular(9));
   canvas
     ..drawRRect(
@@ -35,7 +36,7 @@ void paintCover(Canvas canvas) {
   final name = leafText(
     'Dayleaf',
     // The name of the app is the same in every language.
-    Lettering.title.style(
+    Lettering.serif.style(
       Language.english,
       66,
       height: 1,

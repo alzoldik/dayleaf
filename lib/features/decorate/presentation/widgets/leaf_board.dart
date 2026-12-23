@@ -130,6 +130,7 @@ class _LeafBoardState extends State<LeafBoard>
                   child: RepaintBoundary(
                     child: CustomPaint(
                       painter: StillPadPainter(
+                        look: widget.style.look,
                         version: null,
                         repaint: Listenable.merge([editor, _lift]),
                         paintPage: _paint,
@@ -151,15 +152,18 @@ class _LeafBoardState extends State<LeafBoard>
                   width: 44,
                   height: 44,
                 ),
-                icon: const DecoratedBox(
+                icon: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: AppColors.card,
+                    color: context.colors.card,
                     shape: BoxShape.circle,
                     boxShadow: [
-                      BoxShadow(color: Color(0x331D2A24), blurRadius: 8),
+                      BoxShadow(
+                        color: context.colors.shadow.withAlpha(0x33),
+                        blurRadius: 8,
+                      ),
                     ],
                   ),
-                  child: Padding(
+                  child: const Padding(
                     padding: EdgeInsets.all(5),
                     child: CuteIconView(CuteIcon.trash, size: 24),
                   ),
@@ -190,22 +194,28 @@ class _LeafBoardState extends State<LeafBoard>
       ..clipPath(leafOutline);
     for (final (i, piece) in editor.pieces.indexed) {
       final held = i == _lifted;
-      paintPiece(canvas, piece, lift: held ? _lift.value : 0);
+      paintPiece(
+        canvas,
+        piece,
+        lift: held ? _lift.value : 0,
+        on: widget.style.sheet.paper,
+      );
     }
     canvas.restore();
     final selected = editor.selected;
     if (selected != null && !editor.isHolding) {
       final grip = gripOf(selected);
+      final colors = widget.style.kit.colors;
       canvas
         ..drawCircle(
           grip,
           8,
           Paint()
-            ..color = const Color(0x401D2A24)
+            ..color = colors.shadow.withAlpha(0x40)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
         )
-        ..drawCircle(grip, 7, Paint()..color = AppColors.card)
-        ..drawCircle(grip, 3.6, Paint()..color = AppColors.cloth);
+        ..drawCircle(grip, 7, Paint()..color = colors.card)
+        ..drawCircle(grip, 3.6, Paint()..color = colors.cloth);
     }
   }
 }

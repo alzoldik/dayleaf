@@ -13,6 +13,7 @@ import 'package:dayleaf/features/photos/logic/photo_shelf.dart';
 import 'package:dayleaf/features/photos/logic/sticker_press.dart';
 import 'package:dayleaf/features/photos/logic/tape_frame.dart';
 import 'package:dayleaf/features/photos/presentation/sticker_maker.dart';
+import 'package:dayleaf/features/photos/presentation/widgets/camera_colors.dart';
 import 'package:dayleaf/features/photos/presentation/widgets/subject_frame.dart';
 import 'package:dayleaf/features/photos/presentation/widgets/tape_cutter.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
@@ -325,7 +326,7 @@ class _ArtCameraState extends State<ArtCamera> with TickerProviderStateMixin {
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     value: SystemUiOverlayStyle.light,
     child: Scaffold(
-      backgroundColor: AppColors.ink,
+      backgroundColor: cameraDark,
       body: LayoutBuilder(
         builder: (context, constraints) {
           _fit(constraints.biggest);
@@ -354,7 +355,7 @@ class _ArtCameraState extends State<ArtCamera> with TickerProviderStateMixin {
                   child: SizedBox.square(
                     dimension: 34,
                     child: CircularProgressIndicator(
-                      color: AppColors.card,
+                      color: cameraLight,
                       strokeWidth: 3,
                     ),
                   ),
@@ -408,7 +409,12 @@ class _ArtCameraState extends State<ArtCamera> with TickerProviderStateMixin {
             );
           },
           child: CustomPaint(
-            painter: TapeCutterPainter(_frame!, tape: _tape, slide: _slide),
+            painter: TapeCutterPainter(
+              _frame!,
+              tape: _tape,
+              slide: _slide,
+              icons: context.kit.icons,
+            ),
           ),
         ),
       );
@@ -483,7 +489,7 @@ class _ArtCameraState extends State<ArtCamera> with TickerProviderStateMixin {
         constraints: const BoxConstraints(maxWidth: 420),
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.card,
+            color: context.colors.card,
             borderRadius: BorderRadius.circular(26),
           ),
           child: Padding(
@@ -545,7 +551,7 @@ class _Note extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: context.plain(13, color: AppColors.card, weight: 600),
+        style: context.plain(13, color: cameraLight, weight: 600),
       ),
     ),
   );
@@ -575,14 +581,14 @@ class _Shutter extends StatelessWidget {
             decoration: ShapeDecoration(
               shape: CircleBorder(
                 side: BorderSide(
-                  color: AppColors.card.withValues(alpha: .95),
+                  color: cameraLight.withValues(alpha: .95),
                   width: 4,
                 ),
               ),
             ),
             child: const DecoratedBox(
               decoration: ShapeDecoration(
-                color: AppColors.card,
+                color: cameraLight,
                 shape: CircleBorder(),
               ),
             ),

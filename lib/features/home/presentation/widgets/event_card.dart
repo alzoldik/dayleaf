@@ -5,10 +5,10 @@ import 'package:dayleaf/features/home/presentation/widgets/event_tape.dart';
 import 'package:dayleaf/features/home/presentation/widgets/sticker_text.dart';
 import 'package:dayleaf/features/planner/data/day_event.dart';
 import 'package:dayleaf/features/planner/logic/event_words.dart';
+import 'package:dayleaf/looks/look_kit.dart';
 import 'package:dayleaf/shared/cute_icon.dart';
 import 'package:dayleaf/shared/date_words.dart';
 import 'package:dayleaf/shared/language.dart';
-import 'package:dayleaf/shared/lettering.dart';
 
 /// A task on a strip of the tape that was chosen for it.
 class EventCard extends StatelessWidget {
@@ -41,15 +41,17 @@ class EventCard extends StatelessWidget {
   );
 
   Widget _build(BuildContext context, double done, _) {
-    final colors = eventColors(event.tint);
+    final kit = context.kit;
+    final colors = kit.task(event.tint);
+    final TaskColors(:ink, :text) = kit.fade(colors, done);
     final language = context.language;
     final fromRight = language.isArabic;
     const figures = [FontFeature.tabularFigures()];
-    final ink = Color.lerp(colors.ink, AppColors.soft, done * .6)!;
     final start = language.clockParts(event.start);
     // Written by hand, in the language it was written in.
     final name = event.nameIn(context.words);
     final written = Language.ofText(name) ?? language;
+    final size = compact ? 17.0 : 20.0;
     final under = compact
         ? [
             language.clockRange(event.start, event.end),
@@ -57,7 +59,7 @@ class EventCard extends StatelessWidget {
           ].join('  ')
         : event.place;
     return CustomPaint(
-      painter: EventTape(event.tint, done: done, fromRight: fromRight),
+      painter: EventTape(kit, event.tint, done: done, fromRight: fromRight),
       child: Row(
         children: [
           Expanded(
@@ -103,15 +105,11 @@ class EventCard extends StatelessWidget {
                         children: [
                           StickerText(
                             name,
-                            style: Lettering.hand.style(
+                            style: context.letters.hand.style(
                               written,
-                              compact ? 17 : 20,
+                              size,
                               height: 1.2,
-                              color: Color.lerp(
-                                AppColors.ink,
-                                AppColors.soft,
-                                done,
-                              ),
+                              color: text,
                             ),
                             direction: written.direction,
                             pen: colors.ink,
@@ -122,7 +120,13 @@ class EventCard extends StatelessWidget {
                             ).transform(done),
                             fromRight: written.isArabic,
                           ),
-                          if (under.isNotEmpty)
+                          if (under.isNotEmpty) ...[
+                            SizedBox(
+                              height: context.letters.hand.roomBelow(
+                                written,
+                                size,
+                              ),
+                            ),
                             Text(
                               under,
                               maxLines: 1,
@@ -136,6 +140,7 @@ class EventCard extends StatelessWidget {
                                   )
                                   .copyWith(fontFeatures: figures),
                             ),
+                          ],
                         ],
                       ),
                     ),
@@ -168,7 +173,7 @@ class EventCard extends StatelessWidget {
                 onTap: onTick,
                 child: CustomPaint(
                   size: Size(compact ? 44 : 52, double.infinity),
-                  painter: _TickPainter(done, colors.ink),
+                  painter: _TickPainter(done, colors.ink, kit.tick),
                 ),
               ),
             ),
@@ -180,10 +185,11 @@ class EventCard extends StatelessWidget {
 
 /// A box drawn by hand, and a tick that comes down on it like a stamp.
 class _TickPainter extends CustomPainter {
-  const _TickPainter(this.done, this.ink);
+  const _TickPainter(this.done, this.ink, this.colors);
 
   final double done;
   final Color ink;
+  final ({Color box, Color tick}) colors;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -196,7 +202,7 @@ class _TickPainter extends CustomPainter {
       ..quadraticBezierTo(-10.6, 0, -9.6, -9)
       ..close();
     canvas
-      ..drawPath(box, Paint()..color = const Color(0xF2FFFFFF))
+      ..drawPath(box, Paint()..color = colors.box)
       ..drawPath(
         box,
         Paint()
@@ -222,12 +228,13 @@ class _TickPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round,
     );
-    draw(const Color(0xFFFFFFFF), 7);
-    draw(const Color(0xFFD9482B), 3.8);
+    draw(colors.box, 7);
+    draw(colors.tick, 3.8);
   }
 
   @override
-  bool shouldRepaint(_TickPainter old) => old.done != done || old.ink != ink;
+  bool shouldRepaint(_TickPainter old) =>
+      old.done != done || old.ink != ink || old.colors != colors;
 }
 
 /// A row of holes, as on a ticket.

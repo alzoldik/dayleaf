@@ -328,7 +328,7 @@ abstract class Words {
   /// No description provided for @helloBody.
   ///
   /// In en, this message translates to:
-  /// **'A paper calendar to tear, draw on and decorate.'**
+  /// **'A paper calendar to tear and decorate.\nWhich one is yours?'**
   String get helloBody;
 
   /// No description provided for @start.
@@ -418,7 +418,7 @@ abstract class Words {
   /// No description provided for @colorName.
   ///
   /// In en, this message translates to:
-  /// **'{name, select, rice{Rice} petal{Petal} mist{Mist} moss{Moss} butter{Butter} lilac{Lilac} night{Night} other{}}'**
+  /// **'{name, select, rice{Rice} petal{Petal} mist{Mist} moss{Moss} butter{Butter} lilac{Lilac} night{Night} violet{Violet} blood{Blood} midnight{Midnight} graveyard{Graveyard} amber{Amber} ash{Ash} parchment{Parchment} chalk{Chalk} rust{Rust} blueprint{Blueprint} army{Army} kraft{Kraft} steel{Steel} carbon{Carbon} newsprint{Newsprint} rosewater{Rosewater} seaside{Seaside} pistachio{Pistachio} saffron{Saffron} mulberry{Mulberry} indigo{Indigo} other{}}'**
   String colorName(String name);
 
   /// No description provided for @paperNamed.
@@ -430,7 +430,7 @@ abstract class Words {
   /// No description provided for @paperName.
   ///
   /// In en, this message translates to:
-  /// **'{name, select, plain{Plain} ruled{Ruled} dotted{Dotted} squared{Squared} other{}}'**
+  /// **'{name, select, plain{Plain} ruled{Ruled} dotted{Dotted} squared{Squared} frame{Frame} webs{Webs} starlight{Starlight} damask{Damask} graph{Graph} logbook{Logbook} pegboard{Pegboard} isometric{Isometric} almanac{Almanac} ledger{Ledger} patchwork{Patchwork} copybook{Copybook} other{}}'**
   String paperName(String name);
 
   /// No description provided for @partName.
@@ -438,6 +438,18 @@ abstract class Words {
   /// In en, this message translates to:
   /// **'{name, select, number{Date} weekday{Weekday} month{Month} year{Year} weather{Weather} sunrise{Sunrise} sunset{Sunset} art{Drawing} other{}}'**
   String partName(String name);
+
+  /// No description provided for @calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
+
+  /// No description provided for @calendarName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name, select, garden{Garden} dracula{Dracula} workshop{Workshop} oldtime{Old Times} other{}}'**
+  String calendarName(String name);
 
   /// No description provided for @colour.
   ///
@@ -586,7 +598,7 @@ abstract class Words {
   /// No description provided for @stickerName.
   ///
   /// In en, this message translates to:
-  /// **'{name, select, leaf{Leaf sticker} sun{Sun sticker} coffee{Coffee sticker} heart{Heart sticker} strawberry{Strawberry sticker} plane{Plane sticker} cake{Cake sticker} flower{Flower sticker} camera{Camera sticker} cloud{Cloud sticker} gift{Gift sticker} star{Star sticker} other{}}'**
+  /// **'{name, select, leaf{Leaf sticker} sun{Sun sticker} coffee{Coffee sticker} heart{Heart sticker} strawberry{Strawberry sticker} plane{Plane sticker} cake{Cake sticker} flower{Flower sticker} camera{Camera sticker} cloud{Cloud sticker} gift{Gift sticker} star{Star sticker} bat{Bat sticker} fangs{Fangs sticker} skull{Skull sticker} pumpkin{Pumpkin sticker} rose{Rose sticker} raven{Raven sticker} potion{Potion sticker} coffin{Coffin sticker} candle{Candle sticker} ghost{Ghost sticker} spider{Spider sticker} goblet{Goblet sticker} motorbike{Motorbike sticker} gamepad{Gamepad sticker} dumbbell{Dumbbell sticker} football{Football sticker} flame{Flame sticker} helmet{Helmet sticker} trophy{Trophy sticker} gear{Gear sticker} headphones{Headphones sticker} glove{Boxing glove sticker} compass{Compass sticker} bolt{Lightning sticker} radio{Radio sticker} tea{Tea sticker} tram{Tram sticker} tarboosh{Tarboosh sticker} cassette{Cassette sticker} oud{Oud sticker} gramophone{Gramophone sticker} telephone{Telephone sticker} kanaka{Coffee pot sticker} lantern{Lantern sticker} felucca{Felucca sticker} television{Television sticker} other{}}'**
   String stickerName(String name);
 
   /// No description provided for @tapeHint.
@@ -610,7 +622,7 @@ abstract class Words {
   /// No description provided for @tapeName.
   ///
   /// In en, this message translates to:
-  /// **'{name, select, gingham{Gingham tape} confetti{Confetti tape} fern{Fern tape} waves{Waves tape} citrus{Citrus tape} stripes{Stripes tape} dots{Dots tape} kraft{Kraft tape} other{}}'**
+  /// **'{name, select, gingham{Gingham tape} confetti{Confetti tape} fern{Fern tape} waves{Waves tape} citrus{Citrus tape} stripes{Stripes tape} dots{Dots tape} kraft{Kraft tape} velvet{Velvet tape} web{Web tape} bats{Bats tape} chains{Chains tape} drips{Drips tape} bones{Bones tape} moons{Moons tape} thorns{Thorns tape} hazard{Hazard tape} camo{Camo tape} carbon{Carbon tape} ruler{Ruler tape} plate{Metal tape} denim{Denim tape} strap{Strap tape} race{Race tape} tentmaker{Tentmaker tape} news{News tape} ticket{Tickets tape} film{Film tape} tiles{Tiles tape} kilim{Kilim tape} airmail{Airmail tape} lattice{Lattice tape} other{}}'**
   String tapeName(String name);
 
   /// No description provided for @removeFromListTitle.
@@ -820,7 +832,7 @@ abstract class Words {
   /// No description provided for @lettersName.
   ///
   /// In en, this message translates to:
-  /// **'{name, select, brush{Brush} serif{Serif} round{Round} poster{Poster} other{}}'**
+  /// **'{name, select, brush{Brush} serif{Serif} round{Round} poster{Poster} gothic{Gothic} heavy{Heavy} press{Letterpress} other{}}'**
   String lettersName(String name);
 
   /// No description provided for @lookName.

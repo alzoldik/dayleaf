@@ -15,8 +15,9 @@ void paintFlippingLeaf(
   Canvas canvas,
   ui.Image image,
   Size size,
-  LeafFlip flip,
-) {
+  LeafFlip flip, {
+  required Color shadow,
+}) {
   if (flip.t >= 1) return;
   final (:points, :turns) = flip.place(size);
   const across = LeafFlip.across;
@@ -69,8 +70,7 @@ void paintFlippingLeaf(
     ..drawPath(
       edge.shift(Offset(0, 5 + 16 * height)),
       Paint()
-        ..color = const Color(0xFF1D2A24)
-            .withValues(alpha: .2 * height * flip.opacity)
+        ..color = shadow.withValues(alpha: .2 * height * flip.opacity)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 5 + 9 * height),
     )
     ..drawVertices(

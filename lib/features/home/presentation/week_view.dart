@@ -190,7 +190,7 @@ class _WeekViewState extends State<WeekView> {
                       padding: const EdgeInsets.only(top: 14),
                       child: Text(
                         context.language.weekdayName(day),
-                        style: context.title(18, color: AppColors.soft),
+                        style: context.title(18, color: context.colors.soft),
                       ),
                     )
                   : Column(
@@ -218,7 +218,7 @@ class _WeekViewState extends State<WeekView> {
                   CuteIconView(skyIcon(weather.sky), size: 30),
                   Text(
                     context.language.digits('${weather.high}°'),
-                    style: context.plain(12, color: AppColors.soft),
+                    style: context.plain(12, color: context.colors.soft),
                   ),
                 ],
               ),

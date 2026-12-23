@@ -10,22 +10,27 @@ import 'package:flutter/services.dart';
 import 'package:dayleaf/app/app_theme.dart';
 import 'package:dayleaf/features/intro/logic/intro_layout.dart';
 import 'package:dayleaf/features/intro/logic/intro_step.dart';
-import 'package:dayleaf/features/intro/presentation/cover.dart';
 import 'package:dayleaf/features/intro/presentation/demo_layer.dart';
-import 'package:dayleaf/features/intro/presentation/leaf_flight.dart';
+import 'package:dayleaf/features/intro/presentation/guide.dart';
 import 'package:dayleaf/features/intro/presentation/paper_swatches.dart';
 import 'package:dayleaf/features/intro/presentation/world_painter.dart';
 import 'package:dayleaf/features/leaf/leaf_painter.dart';
+import 'package:dayleaf/features/leaf/presentation/look_shelf.dart';
 import 'package:dayleaf/features/planner/data/leaf_piece.dart';
 import 'package:dayleaf/features/planner/data/leaf_style.dart';
 import 'package:dayleaf/features/planner/logic/journal_model.dart';
 import 'package:dayleaf/features/tear/logic/pad_drop.dart';
 import 'package:dayleaf/features/tear/presentation/riffle_pad.dart';
 import 'package:dayleaf/features/tear/presentation/tear_pad.dart';
+import 'package:dayleaf/looks/look.dart';
+import 'package:dayleaf/looks/looks.dart';
 import 'package:dayleaf/shared/date_words.dart';
 import 'package:dayleaf/shared/dates.dart';
 import 'package:dayleaf/shared/language.dart';
-import 'package:dayleaf/shared/lettering.dart';
+
+/// Where the guide sits on the cover, before it wakes up and flies off.
+const _coverPerch = Offset(170, 118);
+const _coverPerchSize = 164.0;
 
 /// The first time in the app: four small scenes over one day, from dawn to
 /// night, in which the user tears, sticks and chooses. At the end the pad grows
@@ -107,7 +112,12 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
   bool _busy = false;
   bool _done = false;
   double _nudge = 0;
-  late LeafColor _color = widget.model.style.color;
+
+  /// What the user chose here.
+  late LeafStyle _chosen = widget.model.style;
+
+  /// The calendar that was here before the one that is chosen now.
+  late Look _before = _chosen.look;
 
   /// What was on today's page already.
   late final _own = widget.model.piecesOn(widget.today);
@@ -118,7 +128,7 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
   int _drops = 0;
 
   /// The pages that blow over right now, or null when the pad can be touched.
-  List<PaintPage>? _riffle;
+  List<PadPage>? _riffle;
   late Animation<double> _riffleWind = _wind;
 
   late IntroLayout _layout;
@@ -137,7 +147,8 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
       if (status != AnimationStatus.completed || _done || _demoShown) return;
       setState(() {
         _demoShown = true;
-        _stuck = [demoRing, demoSticker, demoTape(context.language), ..._stuck];
+        final (:ring, :sticker, :tape) = demoOf(_style.kit, context.language);
+        _stuck = [ring, sticker, tape, ..._stuck];
       });
     });
   }
@@ -187,23 +198,29 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  PaintPage _pageOf(
+  PadPage _pageOf(
     DateTime day,
     LeafStyle style, [
     List<LeafPiece> more = const [],
   ]) {
     final own = day == widget.today ? _own : widget.model.piecesOn(day);
     final pieces = [...own, ...more];
-    return (canvas) => paintLeaf(canvas, day, style, pieces);
+    return (
+      paint: (canvas) => paintLeaf(canvas, day, style, pieces),
+      back: style.sheet.back,
+    );
   }
 
+  PadPage _coverOf(LeafStyle style) =>
+      (paint: style.kit.paintCover, back: style.sheet.back);
+
   /// What lies on the pad at the start, down to yesterday.
-  List<PaintPage> _coverPages() => [
-    paintCover,
+  List<PadPage> _coverPages() => [
+    _coverOf(_style),
     for (var i = 5; i > 0; i--) _pageOf(addDays(widget.today, -i), _style),
   ];
 
-  LeafStyle get _style => widget.model.style.copyWith(color: _color);
+  LeafStyle get _style => _chosen.inLanguage(widget.model.language);
 
   void _tick(Duration time) {
     _clock.value = time.inMicroseconds / 1e6;
@@ -246,7 +263,9 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
       case IntroStep.hello:
         _busy = true;
         _goTo(IntroStep.tear);
-        // The leaf leaves the cover first, and the wind comes after it.
+        _riffleWind = _wind;
+        _riffle = _coverPages();
+        // The guide leaves the cover first, and the wind comes after it.
         if (!_still) {
           await Future<void>.delayed(const Duration(milliseconds: 380));
           if (!mounted) return;
@@ -351,7 +370,7 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
   /// The user's finger drops the next sticker.
   void _stick(Offset at) {
     if (_step != IntroStep.decorate || _demo.isAnimating) return;
-    const stickers = ['flower', 'heart', 'star', 'cloud', 'sun', 'cake'];
+    final stickers = _style.kit.guests.skip(1).toList();
     final piece = StickerPiece(
       sticker: stickers[_drops % stickers.length],
       place: Placement(at, scale: .95, angle: _drops.isEven ? -.16 : .12),
@@ -364,20 +383,34 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
     });
   }
 
-  Future<void> _choose(LeafColor color) async {
-    final before = _pageOf(widget.today, _style, _stuck);
-    setState(() => _color = color);
+  /// Another paper or another calendar: what is on top makes way for the same
+  /// thing in the new one.
+  Future<void> _choose(LeafStyle style) async {
+    if (_busy || _done) return;
+    final onCover = _step == IntroStep.hello;
+    PadPage top() =>
+        onCover ? _coverOf(_style) : _pageOf(widget.today, _style, _stuck);
+    final before = top();
+    setState(() {
+      _before = _chosen.look;
+      _chosen = style;
+      // The leaves of the day the pad stands on show below the cover.
+      if (onCover && _still) _riffle = _coverPages();
+    });
     if (_still) return;
-    final pages = [before, _pageOf(widget.today, _style, _stuck)];
+    final pages = [before, top()];
     setState(() {
       _riffle = pages;
       _riffleWind = _flip;
     });
     await _run(_flip);
-    // Another colour may have been chosen since.
-    if (mounted && identical(_riffle, pages) && !_done) {
-      setState(() => _riffle = null);
-    }
+    // Another one may have been chosen since.
+    if (!mounted || !identical(_riffle, pages) || _done) return;
+    setState(() {
+      _before = _chosen.look;
+      _riffleWind = _wind;
+      _riffle = onCover ? _coverPages() : null;
+    });
   }
 
   void _finish({required bool keep}) {
@@ -392,7 +425,7 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
       if (!shown || pieces.length != _stuck.length) {
         _riffle = [
           _step == IntroStep.hello
-              ? paintCover
+              ? _coverOf(style)
               : _pageOf(
                   shown ? widget.today : _yesterday,
                   style,
@@ -418,8 +451,8 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
     }
     return switch (step) {
       IntroStep.hello => (
-        at: on(coverLeaf.dx, coverLeaf.dy),
-        size: coverLeafSize * _layout.leafScale,
+        at: on(_coverPerch.dx, _coverPerch.dy),
+        size: _coverPerchSize * _layout.leafScale,
       ),
       IntroStep.tear when !_isTorn => (at: on(318, 304), size: small),
       IntroStep.tear => (at: on(302, -48), size: small),
@@ -428,7 +461,7 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
     };
   }
 
-  /// Sends the leaf off when its place has changed.
+  /// Sends the guide off when its place has changed.
   void _settlePerch() {
     final perch = _perchFor(_step);
     if (_perch == perch) return;
@@ -449,136 +482,163 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
 
   Size _lastSize = Size.zero;
 
-  Offset _leafShift() {
+  Offset _guideShift() {
     final drop = dropAt(_arrive.value).above * (_layout.pad.bottom + 60);
     return Offset(0, -drop) +
         const Offset(-16, -46) * (_nudge * _layout.leafScale);
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final safe = MediaQuery.paddingOf(context);
-      _layout = IntroLayout(
-        constraints.biggest,
-        top: safe.top,
-        bottom: safe.bottom,
-        textScale: MediaQuery.textScalerOf(context).scale(1),
-        fromRight: context.language.isArabic,
-      );
-      _settlePerch();
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: _step == IntroStep.paper && !_done
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark,
-        child: AnimatedBuilder(
-          animation: widget.leaving,
-          builder: (context, _) {
-            final away = widget.leaving.value;
-            final here = 1 - const Interval(0, .7).transform(away);
-            final words = 1 - const Interval(0, .28).transform(away);
-            return RawGestureDetector(
-              gestures: {
-                _SwipeRecognizer:
-                    GestureRecognizerFactoryWithHandlers<_SwipeRecognizer>(
-                      () => _SwipeRecognizer(_maySwipe),
-                      (swipe) => swipe
-                        ..onUpdate = _swipe
-                        ..onEnd = ((details) =>
-                            _endSwipe(details.primaryVelocity ?? 0))
-                        ..onCancel = _endSwipe,
+  Widget build(BuildContext context) => Dressed(
+    look: _style.look,
+    child: LayoutBuilder(
+      builder: (context, constraints) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: IntroLayout.largestText(
+          constraints.biggest,
+          bottom: MediaQuery.paddingOf(context).bottom,
+        ),
+        child: Builder(builder: (context) => _build(context, constraints)),
+      ),
+    ),
+  );
+
+  Widget _build(BuildContext context, BoxConstraints constraints) {
+    final kit = _style.kit;
+    final safe = MediaQuery.paddingOf(context);
+    _layout = IntroLayout(
+      constraints.biggest,
+      top: safe.top,
+      bottom: safe.bottom,
+      textScale: MediaQuery.textScalerOf(context).scale(1),
+      fromRight: context.language.isArabic,
+    );
+    _settlePerch();
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: (_done ? kit.colors.isDark : _step.index >= kit.world.darkFrom)
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: AnimatedBuilder(
+        animation: widget.leaving,
+        builder: (context, _) {
+          final away = widget.leaving.value;
+          final here = 1 - const Interval(0, .7).transform(away);
+          final words = 1 - const Interval(0, .28).transform(away);
+          return RawGestureDetector(
+            gestures: {
+              _SwipeRecognizer:
+                  GestureRecognizerFactoryWithHandlers<_SwipeRecognizer>(
+                    () => _SwipeRecognizer(_maySwipe),
+                    (swipe) => swipe
+                      ..onUpdate = _swipe
+                      ..onEnd = ((details) =>
+                          _endSwipe(details.primaryVelocity ?? 0))
+                      ..onCancel = _endSwipe,
+                  ),
+            },
+            child: Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                Positioned.fill(
+                  child: FadeTransition(
+                    opacity: _dawn,
+                    child: Opacity(
+                      opacity: here,
+                      child: _world(inFront: false),
                     ),
-              },
-              child: Stack(
-                clipBehavior: Clip.hardEdge,
-                children: [
-                  Positioned.fill(
+                  ),
+                ),
+                _padLayer(away),
+                Positioned.fill(
+                  child: IgnorePointer(
                     child: FadeTransition(
                       opacity: _dawn,
                       child: Opacity(
                         opacity: here,
-                        child: CustomPaint(
-                          painter: WorldPainter(
-                            layout: _layout,
-                            hour: _hour,
-                            clock: _clock,
-                            gust: _gust,
-                          ),
-                        ),
+                        child: _world(inFront: true),
                       ),
                     ),
                   ),
-                  _padLayer(away),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: FadeTransition(
-                        opacity: _dawn,
-                        child: Opacity(
-                          opacity: here,
-                          child: CustomPaint(
-                            painter: MeadowPainter(
-                              layout: _layout,
-                              hour: _hour,
-                              clock: _clock,
-                              gust: _gust,
-                            ),
-                          ),
-                        ),
+                ),
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: GuidePainter(
+                        kit: kit,
+                        before: _before.kit,
+                        swap: _flip,
+                        from: _perchBefore!,
+                        to: _perch!,
+                        flight: _fly,
+                        clock: _clock,
+                        shift: _guideShift,
+                        unit: _layout.unit,
+                        repaint: Listenable.merge([
+                          _fly,
+                          _clock,
+                          _arrive,
+                          _flip,
+                        ]),
                       ),
                     ),
                   ),
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: LeafFlightPainter(
-                          from: _perchBefore!,
-                          to: _perch!,
-                          flight: _fly,
-                          clock: _clock,
-                          shift: _leafShift,
-                          unit: _layout.unit,
-                          repaint: Listenable.merge([_fly, _clock, _arrive]),
-                        ),
-                      ),
+                ),
+                if (words > 0)
+                  Positioned.fromRect(
+                    rect: _layout.words,
+                    child: Opacity(opacity: words, child: _words(context)),
+                  ),
+                if (_step != IntroStep.paper && !_done)
+                  PositionedDirectional(
+                    top: safe.top + 8,
+                    end: 12 + max(safe.left, safe.right),
+                    child: _corner(
+                      context.words.skip,
+                      context.language,
+                      () => _finish(keep: false),
                     ),
                   ),
-                  if (words > 0)
-                    Positioned.fromRect(
-                      rect: _layout.words,
-                      child: Opacity(opacity: words, child: _words()),
-                    ),
-                  if (_step != IntroStep.paper && !_done)
-                    PositionedDirectional(
-                      top: safe.top + 8,
-                      end: 12 + max(safe.left, safe.right),
-                      child: _corner(
-                        context.words.skip,
-                        context.language,
-                        () => _finish(keep: false),
-                      ),
-                    ),
-                  if (_step == IntroStep.hello && !_done)
-                    PositionedDirectional(
-                      top: safe.top + 8,
-                      start: 12 + max(safe.left, safe.right),
-                      child: _otherLanguage(),
-                    ),
-                ],
-              ),
-            );
-          },
+                if (_step == IntroStep.hello && !_done)
+                  PositionedDirectional(
+                    top: safe.top + 8,
+                    start: 12 + max(safe.left, safe.right),
+                    child: _otherLanguage(),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// The land of the calendar. That of another one comes in over it.
+  Widget _world({required bool inFront}) {
+    final look = _style.look;
+    return AnimatedSwitcher(
+      duration: Duration(milliseconds: _still ? 0 : 640),
+      switchOutCurve: inFront ? Curves.linear : const Threshold(0),
+      child: CustomPaint(
+        key: ValueKey(look),
+        size: Size.infinite,
+        painter: WorldPainter(
+          world: look.kit.world,
+          layout: _layout,
+          hour: _hour,
+          clock: _clock,
+          gust: _gust,
+          inFront: inFront,
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 
   Widget _corner(String text, Language language, VoidCallback onPressed) =>
       TextButton(
         onPressed: onPressed,
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.ink,
+          foregroundColor: _style.kit.world.colors.corner,
           minimumSize: const Size(64, 46),
-          textStyle: Lettering.plain.style(language, 16, weight: 700),
+          textStyle: _style.kit.letters.plain.style(language, 16, weight: 700),
         ),
         child: Text(text),
       );
@@ -646,13 +706,14 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
                     index: _index,
                     count: 2,
                     leafSize: leafSize,
+                    look: _style.look,
                     hidden: riffle != null,
-                    version: (_color, _stuck, context.language),
+                    version: (_style, _stuck),
                     paintLeaf: (canvas, index) => _pageOf(
                       index == 0 ? _yesterday : widget.today,
                       _style,
                       index == 0 ? const [] : _stuck,
-                    )(canvas),
+                    ).paint(canvas),
                     label: (index) {
                       final day = index == 0 ? _yesterday : widget.today;
                       return context.language.longDay(day);
@@ -664,7 +725,8 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
                 RifflePad(
                   pages: riffle,
                   leafSize: leafSize,
-                  back: const Color(0xFFEFEADB),
+                  look: _style.look,
+                  before: _before,
                   wind: _riffleWind,
                 ),
               if (_step == IntroStep.decorate && !_done)
@@ -680,10 +742,11 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
                     ),
                     child: CustomPaint(
                       painter: DemoPainter(
-                        demo: _demo,
+                        demo: demoOf(_style.kit, context.language),
+                        time: _demo,
                         clock: _clock,
                         falling: _falling,
-                        tape: demoTape(context.language),
+                        pencil: _style.kit.iconsOn(_style.sheet),
                       ),
                     ),
                   ),
@@ -708,7 +771,9 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
     child: child,
   );
 
-  Widget _words() {
+  Widget _words(BuildContext context) {
+    final kit = _style.kit;
+    final colors = kit.world.colors;
     final torn = _step == IntroStep.tear && _isTorn;
     final words = context.words;
     final (title, body, button) = switch (_step) {
@@ -745,7 +810,7 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
                         child: child,
                       ),
                     ),
-                    child: Column(
+                    child: _Fitted(
                       key: ValueKey(title),
                       children: [
                         Semantics(
@@ -754,7 +819,7 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
                           child: Text(
                             title,
                             textAlign: TextAlign.center,
-                            style: context.title(34, color: AppColors.card),
+                            style: context.title(34, color: colors.title),
                           ),
                         ),
                         const SizedBox(height: 6),
@@ -764,7 +829,7 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
                           style: context.plain(
                             16,
                             height: 1.35,
-                            color: const Color(0xFFE3EBDD),
+                            color: colors.body,
                             weight: 500,
                           ),
                         ),
@@ -773,21 +838,37 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
                   ),
                 ),
               ),
-              // Colours to choose from.
+              // Something to choose from, at the start and at the end.
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
-                child: _step != IntroStep.paper
-                    ? const SizedBox(width: double.infinity)
-                    : Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: PaperSwatches(color: _color, onChanged: _choose),
-                      ),
+                child: switch (_step) {
+                  IntroStep.hello => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: LookShelf(
+                      style: _style,
+                      day: widget.today,
+                      size: 48,
+                      ink: colors.title,
+                      onChanged: (look) => _choose(_style.inLook(look)),
+                    ),
+                  ),
+                  IntroStep.paper => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: PaperSwatches(
+                      kit: kit,
+                      color: _style.color,
+                      onChanged: (color) =>
+                          _choose(_style.copyWith(color: color)),
+                    ),
+                  ),
+                  _ => const SizedBox(width: double.infinity),
+                },
               ),
               FilledButton(
                 onPressed: _next,
                 style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.card,
-                  foregroundColor: AppColors.ink,
+                  backgroundColor: colors.button,
+                  foregroundColor: colors.onButton,
                 ),
                 child: Text(button),
               ),
@@ -812,8 +893,8 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         decoration: ShapeDecoration(
                           color: step == _step
-                              ? AppColors.card
-                              : const Color(0x66FBFCF9),
+                              ? colors.title
+                              : colors.title.withAlpha(0x66),
                           shape: const StadiumBorder(),
                         ),
                       ),
@@ -826,6 +907,25 @@ class _IntroState extends State<Intro> with TickerProviderStateMixin {
       ),
     );
   }
+}
+
+/// Lines of text that get smaller when a narrow phone has no room for them.
+class _Fitted extends StatelessWidget {
+  const _Fitted({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.topCenter,
+      child: SizedBox(
+        width: constraints.maxWidth,
+        child: Column(children: children),
+      ),
+    ),
+  );
 }
 
 /// A sideways swipe that leaves some places of the screen to others.

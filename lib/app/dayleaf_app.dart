@@ -65,8 +65,9 @@ class _DayleafAppState extends State<DayleafApp> {
       builder: (context, child) {
         final language = Language.of(context);
         _model.language = language;
-        return Theme(
-          data: appTheme(language),
+        return ValueListenableBuilder(
+          valueListenable: _model.look,
+          builder: (context, look, child) => Dressed(look: look, child: child!),
           // Rows of the week have a set height, so large text stops here.
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.25,

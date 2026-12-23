@@ -1,0 +1,354 @@
+{
+  "@@locale": "en",
+  "close": "Close",
+  "back": "Back",
+  "save": "Save",
+  "next": "Next",
+  "undo": "Undo",
+  "redo": "Redo",
+  "delete": "Delete",
+  "keepIt": "Keep it",
+  "remove": "Remove",
+  "hide": "Hide",
+  "add": "Add",
+  "change": "Change",
+  "language": "Language",
+  "viewName": "{name, select, month{Month} week{Week} day{Day} other{}}",
+  "@viewName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "weekTitle": "Week {number}",
+  "@weekTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "customizePages": "Customize pages",
+  "decoratePage": "Decorate this page",
+  "addEvent": "Add an event",
+  "backToToday": "Back to today",
+  "nothingPlanned": "Nothing planned. Add something",
+  "changeNotSaved": "This change could not be saved on your device.",
+  "everyWeek": "Every week",
+  "planHint": "What is planned?",
+  "placeHint": "Where? You can skip this",
+  "from": "From",
+  "to": "To",
+  "hourOf": "{label}, hour",
+  "@hourOf": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesOf": "{label}, minutes",
+  "@minutesOf": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "halfOf": "{label}, {half}",
+  "@halfOf": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "half": {
+        "type": "String"
+      }
+    }
+  },
+  "later": "later",
+  "earlier": "earlier",
+  "tintName": "{name, select, leaf{Green} sky{Blue} plum{Purple} clay{Red} sun{Yellow} other{}}",
+  "@tintName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addToDay": "Add to day",
+  "somethingNice": "Something nice",
+  "deleteEventTitle": "Delete “{title}”?",
+  "@deleteEventTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteEveryWeek": "This removes it from every week.",
+  "deleteOnce": "It goes from this day for good.",
+  "helloTitle": "A page for every day",
+  "helloBody": "A paper calendar to tear, draw on and decorate.",
+  "start": "Start",
+  "skip": "Skip",
+  "tearTitle": "Yesterday is done",
+  "tearBody": "Go on, pull its page off.",
+  "tearForMe": "Tear it for me",
+  "tornTitle": "Hello, today",
+  "tornBody": "Pull down if you ever want a page back.",
+  "yoursTitle": "Make it yours",
+  "yoursBody": "Tap the page to add a sticker.",
+  "paperTitle": "Pick your paper",
+  "paperBody": "You can change it any time.",
+  "openCalendar": "Open my calendar",
+  "partOf": "Part {part} of {count}",
+  "@partOf": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "stepOf": "Step {step} of {count}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "colorName": "{name, select, rice{Rice} petal{Petal} mist{Mist} moss{Moss} butter{Butter} lilac{Lilac} night{Night} other{}}",
+  "@colorName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paperNamed": "{color} paper",
+  "@paperNamed": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "paperName": "{name, select, plain{Plain} ruled{Ruled} dotted{Dotted} squared{Squared} other{}}",
+  "@paperName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "partName": "{name, select, number{Date} weekday{Weekday} month{Month} year{Year} weather{Weather} sunrise{Sunrise} sunset{Sunset} art{Drawing} other{}}",
+  "@partName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "colour": "Colour",
+  "paper": "Paper",
+  "layout": "Layout",
+  "stepBefore": "Step before",
+  "showIntroAgain": "Show the introduction again",
+  "pullHint": "Pull up to tear, pull down to go back",
+  "sampleOf": "{name}: {value}",
+  "@sampleOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "writeOtherWay": "Write it another way",
+  "startOver": "Start over",
+  "nextPage": "Next page",
+  "pageBefore": "Page before",
+  "leaveTitle": "Leave without saving?",
+  "leaveBody": "What you added to this page will be lost.",
+  "leave": "Leave",
+  "keepDecorating": "Keep decorating",
+  "savePage": "Save page",
+  "toolName": "{name, select, text{Text} stickers{Stickers} washi{Washi} draw{Draw} other{}}",
+  "@toolName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "writeSomething": "Write something",
+  "drawHint": "Draw on the page with your finger",
+  "brushName": "{name, select, thin{Thin brush} medium{Medium brush} thick{Thick brush} other{}}",
+  "@brushName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eraser": "Eraser",
+  "inkName": "{name, select, ink{Ink} red{Red} orange{Orange} yellow{Yellow} green{Green} mint{Mint} teal{Teal} blue{Blue} sky{Sky} navy{Navy} purple{Purple} lilac{Lilac} pink{Pink} blush{Blush} brown{Brown} white{White} other{}}",
+  "@inkName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "makeSticker": "Make a sticker",
+  "yourSticker": "Your sticker",
+  "stickerName": "{name, select, leaf{Leaf sticker} sun{Sun sticker} coffee{Coffee sticker} heart{Heart sticker} strawberry{Strawberry sticker} plane{Plane sticker} cake{Cake sticker} flower{Flower sticker} camera{Camera sticker} cloud{Cloud sticker} gift{Gift sticker} star{Star sticker} other{}}",
+  "@stickerName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tapeHint": "Tap a tape to add it, or drag across the page",
+  "makeTape": "Make a tape",
+  "yourTape": "Your tape",
+  "tapeName": "{name, select, gingham{Gingham tape} confetti{Confetti tape} fern{Fern tape} waves{Waves tape} citrus{Citrus tape} stripes{Stripes tape} dots{Dots tape} kraft{Kraft tape} other{}}",
+  "@tapeName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeFromListTitle": "Remove from your list?",
+  "removeFromListBody": "Pages that already show it will keep it.",
+  "pageToDecorate": "Page to decorate, {count, plural, =0{nothing on it yet} one{1 piece} other{{count} pieces}}",
+  "@pageToDecorate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "createSticker": "Create sticker",
+  "stickerNotSaved": "The sticker could not be saved.",
+  "finishName": "{name, select, classic{Classic} holographic{Holographic} vintage{Vintage} stamp{Ink stamp} other{}}",
+  "@finishName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "didNotWork": "That did not work. Try again.",
+  "nothingStandsOut": "Nothing stands out here. Move closer, or put it on a plainer background.",
+  "tapeCutter": "Tape cutter. Drag to move, pinch to resize",
+  "cuttingOut": "Cutting it out…",
+  "tapeCameraHint": "Drag to move, pinch to resize and turn",
+  "stickerCameraHint": "Put one thing inside the frame",
+  "choosePhoto": "Choose a photo",
+  "takeTape": "Make tape",
+  "takePhoto": "Take a photo",
+  "backToCamera": "Back to the camera",
+  "turnCamera": "Turn the camera around",
+  "findPattern": "Find a pattern for your tape.",
+  "findSubject": "Find something for your sticker.",
+  "tryAgain": "Try again",
+  "useWholePhoto": "Use the whole photo",
+  "photoTrouble": "{name, select, cameraDenied{Dayleaf may not use the camera. You can allow it in Settings.} photosDenied{Dayleaf may not see your photos. You can allow it in Settings.} cameraClosed{The camera did not open. Try a photo from your library.} cameraNotReady{The camera was not ready. Try again.} notOpened{This photo could not be opened. Try another one.} tooOld{Cutting out needs iOS 17 or later.} cutFailed{The phone could not cut this out.} noCutting{This phone cannot cut out photos yet.} other{}}",
+  "@photoTrouble": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tickOff": "Tick off {title}",
+  "@tickOff": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "readyTask": "{name, select, gym{Gym} walk{Walk} run{Run} stretch{Stretching} doctor{Doctor} meeting{Meeting} study{Study} focus{Focus time} mail{Answer mail} lesson{Lesson} groceries{Groceries} cleaning{Tidy up} laundry{Laundry} cooking{Cook} bills{Pay bills} callFamily{Call family} coffee{Coffee with a friend} dinner{Dinner out} visit{Visit} birthday{Birthday} reading{Read} film{Film} haircut{Haircut} hobby{Hobby} rest{Rest} other{}}",
+  "@readyTask": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "groupName": "{name, select, yours{Yours} health{Health} work{Work} home{Home} people{People} me{For me} other{}}",
+  "@groupName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindMe": "Remind me",
+  "remindName": "{name, select, now{On time} ten{10 min before} hour{1 hour before} off{None} other{}}",
+  "@remindName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindBody": "{name, select, now{It is starting now. Off you go! 🍂} ten{In 10 minutes 🍂} hour{In one hour 🍂} other{}}",
+  "@remindBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "remindDone": "Done",
+  "remindLater": "Remind me in 10 minutes",
+  "remindersOff": "Reminders are turned off for Dayleaf. You can allow them in Settings.",
+  "reminderFailed": "The phone did not take the reminder. Your plan is saved.",
+  "reminderPast": "This time has passed, so no reminder will come.",
+  "reminderNextWeek": "This time has passed today. The first reminder comes next week.",
+  "lettersName": "{name, select, brush{Brush} serif{Serif} round{Round} poster{Poster} other{}}",
+  "@lettersName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lookName": "{name, select, plain{Plain} outline{Outline} sticker{Sticker} tape{On tape} other{}}",
+  "@lookName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "lettersColour": "Letters",
+  "edgeColour": "{name, select, outline{Outline} sticker{Edge} tape{Tape} other{}}",
+  "@edgeColour": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anyColour": "Any colour",
+  "colourTone": "Tone",
+  "colourLight": "Light and dark",
+  "useColour": "Use it",
+  "doneWriting": "Done"
+}

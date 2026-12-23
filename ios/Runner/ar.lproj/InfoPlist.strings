@@ -1,0 +1,2 @@
+NSCameraUsageDescription = "التقط صورة لتحوّلها إلى ملصق أو شريط.";
+NSPhotoLibraryUsageDescription = "اختر صورة لتحوّلها إلى ملصق أو شريط.";

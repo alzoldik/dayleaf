@@ -1,0 +1,2 @@
+NSCameraUsageDescription = "Take a photo to turn it into a sticker or a tape.";
+NSPhotoLibraryUsageDescription = "Choose a photo to turn it into a sticker or a tape.";
